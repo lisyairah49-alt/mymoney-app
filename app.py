@@ -4,18 +4,13 @@ import gspread
 from oauth2client.service_account import ServiceAccountCredentials
 from datetime import datetime
 
-# --- KONFIGURASI HALAMAN ---
 st.set_page_config(page_title="MyMoney Tracker", page_icon="💜", layout="centered")
 
-# --- TEMA UNGU & REKA BENTUK MESRA TELEFON (CUSTOM CSS) ---
 st.markdown("""
 <style>
-    /* Latar belakang utama lembut */
     .stApp {
         background-color: #FAF7FF;
     }
-    
-    /* Tajuk utama */
     h1 {
         color: #5B21B6 !important;
         font-weight: 800 !important;
@@ -26,8 +21,6 @@ st.markdown("""
         color: #6D28D9 !important;
         font-weight: 700 !important;
     }
-
-    /* Kad Ringkasan (Metrics) */
     [data-testid="stMetric"] {
         background-color: #FFFFFF;
         border: 1px solid #E9D5FF;
@@ -45,8 +38,6 @@ st.markdown("""
         font-size: 20px !important;
         font-weight: 700 !important;
     }
-
-    /* Butang Utama Ungu */
     .stButton > button, [data-testid="stFormSubmitButton"] > button {
         background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%) !important;
         color: white !important;
@@ -62,8 +53,6 @@ st.markdown("""
         transform: translateY(-2px);
         box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35) !important;
     }
-
-    /* Tab Navigasi Mesra Ibu Jari */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
         background-color: #EDE9FE;
@@ -81,8 +70,6 @@ st.markdown("""
         background-color: #7C3AED !important;
         color: white !important;
     }
-
-    /* Kotak Borang & Expander */
     [data-testid="stForm"], [data-testid="stExpander"] {
         background-color: #FFFFFF;
         border: 1px solid #DDD6FE;
@@ -93,10 +80,12 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- SAMBUNGAN GOOGLE SHEETS ---
 @st.cache_resource
 def init_connection():
-    scope = ["https://google.com", "https://googleapis.com"]
+    scope = [
+        "https://google.com",
+        "https://googleapis.com"
+    ]
     if "gcp_service_account" in st.secrets:
         creds = ServiceAccountCredentials.from_json_keyfile_dict(st.secrets["gcp_service_account"], scope)
     else:
@@ -106,7 +95,6 @@ def init_connection():
 
 sheet = init_connection()
 
-# --- FUNGSI TARIK DATA ---
 def load_data():
     data = sheet.get_all_records()
     if not data:
@@ -117,7 +105,6 @@ def load_data():
     df["Nota"] = df["Nota"].astype(str)
     return df
 
-# --- FUNGSI PAPAR KAD TRANSAKSI ---
 def papar_kad_transaksi(dataframe, tunjuk_tarikh=True):
     for _, row in dataframe.iterrows():
         warna_teks = "#DC2626" if row["Jenis"] == "Duit Keluar" else "#16A34A"
@@ -141,15 +128,10 @@ def papar_kad_transaksi(dataframe, tunjuk_tarikh=True):
         </div>
         """, unsafe_allow_html=True)
 
-# --- HEADER ---
 st.title("💜 MyMoney Tracker")
 
-# --- MENU TAB ---
 tab1, tab2, tab3 = st.tabs(["➕ Rekod", "📅 Hari Ini", "🔍 Sejarah & Filter"])
 
-# ==========================================
-# TAB 1: REKOD TRANSAKSI BAHARU
-# ==========================================
 with tab1:
     st.subheader("Catat Duit Masuk / Keluar")
     with st.form("borang_duit", clear_on_submit=True):
@@ -182,12 +164,8 @@ with tab1:
             st.success("Berjaya disimpan ke MyMoney!")
             st.rerun()
 
-# Tarik data terkini
 df = load_data()
 
-# ==========================================
-# TAB 2: RINGKASAN & SENARAI HARI INI
-# ==========================================
 with tab2:
     hari_ini = datetime.today().date()
     st.subheader(f"Rekod Hari Ini ({hari_ini.strftime('%d %b %Y')})")
@@ -211,14 +189,10 @@ with tab2:
     else:
         st.info("Pangkalan data masih kosong.")
 
-# ==========================================
-# TAB 3: SEJARAH & PENAPISAN LENGKAP (FILTER)
-# ==========================================
 with tab3:
     st.subheader("Sejarah & Carian Rekod")
     
     if not df.empty:
-        # Kotak Penapis (Filter) yang boleh dibuka/tutup supaya kemas di telefon
         with st.expander("🎛️ Tapis Rekod (Tarikh, Kategori, Jenis)", expanded=True):
             mod_tarikh = st.radio(
                 "Tapis Mengikut Tempoh:", 
@@ -228,7 +202,6 @@ with tab3:
             
             df_tapis = df.copy()
             
-            # 1. Tapis Tarikh / Bulan
             if mod_tarikh == "Ikut Bulan":
                 df_tapis["Tahun_Bulan"] = pd.to_datetime(df_tapis["Tarikh"]).dt.strftime("%Y-%m")
                 senarai_bulan = sorted(df_tapis["Tahun_Bulan"].unique(), reverse=True)
@@ -245,7 +218,6 @@ with tab3:
                     tarikh_akhir = st.date_input("Hingga Tarikh", value=tarikh_max, min_value=tarikh_min, max_value=tarikh_max)
                 df_tapis = df_tapis[(df_tapis["Tarikh"] >= tarikh_mula) & (df_tapis["Tarikh"] <= tarikh_akhir)]
 
-            # 2. Tapis Jenis & Kategori
             col_f1, col_f2 = st.columns(2)
             with col_f1:
                 pilihan_jenis = st.selectbox("🔄 Jenis Transaksi:", ["Semua", "Duit Keluar", "Duit Masuk"])
@@ -254,3 +226,23 @@ with tab3:
                 pilihan_kategori = st.selectbox("🏷️ Kategori:", senarai_kategori)
                 
             if pilihan_jenis != "Semua":
+                df_tapis = df_tapis[df_tapis["Jenis"] == pilihan_jenis]
+            if pilihan_kategori != "Semua":
+                df_tapis = df_tapis[df_tapis["Kategori"] == pilihan_kategori]
+                
+            carian_nota = st.text_input("🔎 Cari dalam Nota (Pilihan):", placeholder="Taip cth: Unifi, Nasi, Grab...")
+            if carian_nota:
+                df_tapis = df_tapis[df_tapis["Nota"].str.contains(carian_nota, case=False, na=False)]
+
+        jumlah_masuk = df_tapis[df_tapis["Jenis"] == "Duit Masuk"]["Jumlah"].sum()
+        jumlah_keluar = df_tapis[df_tapis["Jenis"] == "Duit Keluar"]["Jumlah"].sum()
+        baki_bersih = jumlah_masuk - jumlah_keluar
+        
+        c1, c2, c3 = st.columns(3)
+        c1.metric("💰 Masuk", f"RM {jumlah_masuk:.2f}")
+        c2.metric("💸 Keluar", f"RM {jumlah_keluar:.2f}")
+        c3.metric("💜 Baki", f"RM {baki_bersih:.2f}")
+        
+        st.write("")
+        
+        if not df_tapis.empty:
