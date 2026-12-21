@@ -46,20 +46,24 @@ st.markdown("""
         background: rgba(247, 245, 242, 0.92);
     }
 
-    /* Hide Streamlit interface elements that can safely be hidden. */
-    #MainMenu,
-    footer,
+    
+        /* Hide Streamlit viewer badge and interface elements */
+    .viewerBadge_container__1QSob,
+    .viewerBadge_link__1S137,
+    .viewerBadge_text__1JaDK,
+    .styles_viewerBadge__1yB5_,
+    [class*="viewerBadge"],
     [data-testid="stStatusWidget"],
-    [data-testid="manage-app-button"],
     [data-testid="stToolbar"],
     [data-testid="stDecoration"],
+    [data-testid="stDeployButton"],
     [data-testid="stAppDeployButton"],
-    .stDeployButton,
-    .viewerBadge_container__1QSob,
-    [class^="viewerBadge"] {
+    footer,
+    #MainMenu {
         display: none !important;
         visibility: hidden !important;
-        height: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
     }
 
     /* Keep the top area clean without removing the app content. */
