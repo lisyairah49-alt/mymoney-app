@@ -1,81 +1,125 @@
 import streamlit as st
 import pandas as pd
 import gspread
-from oauth2client.service_account import ServiceAccountCredentials
 from datetime import datetime
 
 st.set_page_config(page_title="MyMoney Tracker", page_icon="💜", layout="centered")
 
+# --- TEMA 3-TONE: BEIGE (LATAR) + PURPLE (UTAMA) + BLUE (SEKUNDER) ---
 st.markdown("""
 <style>
+    /* 1. TONE LATAR BELAKANG: Warm Soft Beige */
     .stApp {
-        background-color: #FAF7FF;
+        background-color: #F7F3EB;
+        color: #1E1B4B;
     }
+
+    /* Sembunyikan bar atas Streamlit supaya nampak seperti aplikasi sebenar */
+    header[data-testid="stHeader"] {
+        background-color: #F7F3EB;
+    }
+
+    /* Tajuk Utama: Gradien Purple ke Blue */
     h1 {
-        color: #5B21B6 !important;
+        background: linear-gradient(90deg, #6D28D9 0%, #2563EB 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
         font-weight: 800 !important;
         text-align: center;
-        padding-bottom: 10px;
+        padding-bottom: 5px;
     }
     h2, h3 {
-        color: #6D28D9 !important;
+        color: #4C1D95 !important;
         font-weight: 700 !important;
     }
+
+    /* Paksa semua label input kekal gelap & jelas walaupun telefon/laptop guna Dark Mode */
+    label, .stRadio label, .stSelectbox label, .stTextInput label, .stNumberInput label, .stDateInput label, p {
+        color: #2E1065 !important;
+        font-weight: 600 !important;
+    }
+
+    /* Paksa semua kotak input berwarna Putih Krim & Berbingkai Biru Lembut */
+    input, select, textarea, [data-baseweb="select"] > div, [data-baseweb="input"] > div {
+        background-color: #FFFDF9 !important;
+        color: #1E1B4B !important;
+        border-color: #BFDBFE !important;
+        border-radius: 10px !important;
+    }
+
+    /* Kad Ringkasan (Metrics): Gabungan Purple & Blue */
     [data-testid="stMetric"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E9D5FF;
+        background-color: #FFFDF9;
+        border: 1px solid #DDD6FE;
+        border-top: 4px solid #3B82F6;
         border-left: 5px solid #7C3AED;
         padding: 15px;
-        border-radius: 12px;
-        box-shadow: 0 4px 6px rgba(124, 58, 237, 0.08);
+        border-radius: 14px;
+        box-shadow: 0 4px 10px rgba(109, 40, 217, 0.07);
     }
-    [data-testid="stMetricLabel"] {
-        color: #6B7280 !important;
-        font-size: 14px !important;
+    [data-testid="stMetricLabel"] p {
+        color: #475569 !important;
+        font-size: 13px !important;
     }
     [data-testid="stMetricValue"] {
-        color: #4C1D95 !important;
+        color: #3B0764 !important;
         font-size: 20px !important;
-        font-weight: 700 !important;
+        font-weight: 800 !important;
     }
+
+    /* Butang Utama: Gradien Purple -> Blue */
     .stButton > button, [data-testid="stFormSubmitButton"] > button {
-        background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%) !important;
-        color: white !important;
+        background: linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%) !important;
+        color: #FFFFFF !important;
         border: none !important;
         border-radius: 12px !important;
         padding: 12px 24px !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
         font-size: 16px !important;
-        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25) !important;
+        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3) !important;
         transition: all 0.2s ease-in-out;
+    }
+    .stButton > button p, [data-testid="stFormSubmitButton"] > button p {
+        color: #FFFFFF !important;
     }
     .stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35) !important;
+        box-shadow: 0 6px 18px rgba(124, 58, 237, 0.4) !important;
     }
+
+    /* Tab Navigasi: Latar Beige Gelap, Tab Aktif Gradien Purple-Blue */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
-        background-color: #EDE9FE;
+        background-color: #EBE4D5;
         padding: 6px;
         border-radius: 14px;
+        border: 1px solid #DFD5C2;
     }
     .stTabs [data-baseweb="tab"] {
         border-radius: 10px;
-        color: #5B21B6;
+        color: #4C1D95 !important;
         font-weight: 600;
         padding: 8px 16px;
         flex: 1;
     }
+    .stTabs [data-baseweb="tab"] p {
+        color: #4C1D95 !important;
+    }
     .stTabs [aria-selected="true"] {
-        background-color: #7C3AED !important;
+        background: linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%) !important;
         color: white !important;
     }
+    .stTabs [aria-selected="true"] p {
+        color: white !important;
+    }
+
+    /* Kotak Borang & Expander */
     [data-testid="stForm"], [data-testid="stExpander"] {
-        background-color: #FFFFFF;
+        background-color: #FFFDF9;
         border: 1px solid #DDD6FE;
         border-radius: 16px;
-        padding: 10px;
-        box-shadow: 0 4px 12px rgba(109, 40, 217, 0.06);
+        padding: 16px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06);
     }
 </style>
 """, unsafe_allow_html=True)
@@ -102,28 +146,28 @@ def load_data():
 
 def papar_kad_transaksi(dataframe, tunjuk_tarikh=True):
     for _, row in dataframe.iterrows():
-        warna_teks = "#DC2626" if row["Jenis"] == "Duit Keluar" else "#16A34A"
+        warna_teks = "#DC2626" if row["Jenis"] == "Duit Keluar" else "#059669"
         tanda = "-" if row["Jenis"] == "Duit Keluar" else "+"
         nota_papar = f" • {row['Nota']}" if row['Nota'] and row['Nota'] != "nan" else ""
         
         lencana_tarikh = ""
         if tunjuk_tarikh:
             tarikh_cantik = row["Tarikh"].strftime("%d %b %Y")
-            lencana_tarikh = f'<span style="font-size: 11px; background: #F3E8FF; color: #6D28D9; padding: 2px 8px; border-radius: 6px; font-weight: 600; margin-right: 6px;">{tarikh_cantik}</span>'
+            lencana_tarikh = f'<span style="font-size: 11px; background: #DBEAFE; color: #1D4ED8; padding: 2px 8px; border-radius: 6px; font-weight: 700; margin-right: 6px;">{tarikh_cantik}</span>'
         
         st.markdown(f"""
-        <div style="background: white; padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; border: 1px solid #EDE9FE; display: flex; justify-content: space-between; align-items: center;">
+        <div style="background: #FFFDF9; padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; border: 1px solid #E2E8F0; border-left: 4px solid #8B5CF6; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.03);">
             <div>
-                <div>{lencana_tarikh}<span style="font-weight: 600; color: #1F2937;">{row['Kategori']}</span></div>
-                <div style="font-size: 13px; color: #6B7280; margin-top: 3px;">{row['Jenis']}{nota_papar}</div>
+                <div>{lencana_tarikh}<span style="font-weight: 700; color: #1E1B4B;">{row['Kategori']}</span></div>
+                <div style="font-size: 13px; color: #64748B; margin-top: 3px;">{row['Jenis']}{nota_papar}</div>
             </div>
-            <div style="font-weight: 700; font-size: 16px; color: {warna_teks}; white-space: nowrap; margin-left: 10px;">
+            <div style="font-weight: 800; font-size: 16px; color: {warna_teks}; white-space: nowrap; margin-left: 10px;">
                 {tanda} RM {row['Jumlah']:.2f}
             </div>
         </div>
         """, unsafe_allow_html=True)
 
-st.title("💜 MyMoney Tracker")
+st.title("💜 MyMoney Tracker 💙")
 
 tab1, tab2, tab3 = st.tabs(["➕ Rekod", "📅 Hari Ini", "🔍 Sejarah & Filter"])
 
@@ -149,7 +193,7 @@ with tab1:
         ])
         nota = st.text_input("Nota Ringkas", placeholder="Contoh: Nasi Ayam / Bayar Unifi")
         
-        simpan = st.form_submit_button("Simpan Rekod 💜", use_container_width=True)
+        simpan = st.form_submit_button("Simpan Rekod ✨", use_container_width=True)
         
         if simpan:
             jenis_bersih = "Duit Keluar" if "Keluar" in jenis else "Duit Masuk"
@@ -211,46 +255,3 @@ with tab3:
                     tarikh_mula = st.date_input("Dari Tarikh", value=tarikh_min, min_value=tarikh_min, max_value=tarikh_max)
                 with c_t2:
                     tarikh_akhir = st.date_input("Hingga Tarikh", value=tarikh_max, min_value=tarikh_min, max_value=tarikh_max)
-                df_tapis = df_tapis[(df_tapis["Tarikh"] >= tarikh_mula) & (df_tapis["Tarikh"] <= tarikh_akhir)]
-
-            col_f1, col_f2 = st.columns(2)
-            with col_f1:
-                pilihan_jenis = st.selectbox("🔄 Jenis Transaksi:", ["Semua", "Duit Keluar", "Duit Masuk"])
-            with col_f2:
-                senarai_kategori = ["Semua"] + sorted(df["Kategori"].unique().tolist())
-                pilihan_kategori = st.selectbox("🏷️ Kategori:", senarai_kategori)
-                
-            if pilihan_jenis != "Semua":
-                df_tapis = df_tapis[df_tapis["Jenis"] == pilihan_jenis]
-            if pilihan_kategori != "Semua":
-                df_tapis = df_tapis[df_tapis["Kategori"] == pilihan_kategori]
-                
-            carian_nota = st.text_input("🔎 Cari dalam Nota (Pilihan):", placeholder="Taip cth: Unifi, Nasi, Grab...")
-            if carian_nota:
-                df_tapis = df_tapis[df_tapis["Nota"].str.contains(carian_nota, case=False, na=False)]
-
-        jumlah_masuk = df_tapis[df_tapis["Jenis"] == "Duit Masuk"]["Jumlah"].sum()
-        jumlah_keluar = df_tapis[df_tapis["Jenis"] == "Duit Keluar"]["Jumlah"].sum()
-        baki_bersih = jumlah_masuk - jumlah_keluar
-        
-        c1, c2, c3 = st.columns(3)
-        c1.metric("💰 Masuk", f"RM {jumlah_masuk:.2f}")
-        c2.metric("💸 Keluar", f"RM {jumlah_keluar:.2f}")
-        c3.metric("💜 Baki", f"RM {baki_bersih:.2f}")
-        
-        st.write("")
-        
-        if not df_tapis.empty:
-            df_keluar = df_tapis[df_tapis["Jenis"] == "Duit Keluar"]
-            if not df_keluar.empty and pilihan_kategori == "Semua":
-                st.write("**📊 Pecahan Perbelanjaan (Hasil Tapisan)**")
-                carta_data = df_keluar.groupby("Kategori")["Jumlah"].sum()
-                st.bar_chart(carta_data, color="#7C3AED")
-            
-            st.write(f"**📜 Senarai Rekod Dijumpai ({len(df_tapis)} transaksi)**")
-            df_papar = df_tapis.sort_values(by="Tarikh", ascending=False)
-            papar_kad_transaksi(df_papar, tunjuk_tarikh=True)
-        else:
-            st.warning("Tiada rekod yang sepadan dengan pilihan tapisan anda.")
-    else:
-        st.info("Belum ada sejarah rekod untuk dipaparkan.")
