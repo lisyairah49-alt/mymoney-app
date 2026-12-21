@@ -863,31 +863,95 @@ st.markdown("""
 <style>
     /* Fixed navigation bar */
     .st-key-bottom_navigation {
-        position: fixed;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(100%, 760px);
-        z-index: 99999;
-        background: rgba(255, 255, 255, 0.97);
-        border: 1px solid #E9E3EC;
-        border-bottom: none;
-        border-radius: 19px 19px 0 0;
-        padding: 8px 8px 10px 8px;
-        box-shadow: 0 -5px 22px rgba(52, 45, 61, 0.08);
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: 100vw !important;
+        max-width: 760px !important;
+        z-index: 99999 !important;
+        background: rgba(255, 255, 255, 0.98) !important;
+        border: 1px solid #E9E3EC !important;
+        border-bottom: none !important;
+        border-radius: 19px 19px 0 0 !important;
+        padding: 8px 7px 10px 7px !important;
+        box-shadow: 0 -5px 22px rgba(52, 45, 61, 0.08) !important;
+        box-sizing: border-box !important;
     }
 
+    /* Force all four navigation items to stay on ONE horizontal row,
+       including on narrow mobile screens. */
     .st-key-bottom_navigation [data-testid="stHorizontalBlock"] {
-        gap: 5px;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        justify-content: space-between !important;
+        gap: 4px !important;
+        width: 100% !important;
+    }
+
+    .st-key-bottom_navigation [data-testid="column"] {
+        display: flex !important;
+        flex: 1 1 25% !important;
+        width: 25% !important;
+        min-width: 0 !important;
+        max-width: 25% !important;
+        padding: 0 1px !important;
+    }
+
+    .st-key-bottom_navigation [data-testid="column"] > div {
+        width: 100% !important;
+        min-width: 0 !important;
     }
 
     .st-key-bottom_navigation button {
-        min-height: 48px !important;
-        padding: 5px 2px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 49px !important;
+        padding: 5px 1px !important;
+        margin: 0 !important;
         border-radius: 12px !important;
-        font-size: 12px !important;
+        font-size: clamp(10px, 2.8vw, 12px) !important;
+        line-height: 1.2 !important;
         font-weight: 700 !important;
         white-space: pre-line !important;
+        overflow: hidden !important;
+    }
+
+    .st-key-bottom_navigation button p {
+        font-size: inherit !important;
+        line-height: inherit !important;
+        margin: 0 !important;
+        white-space: pre-line !important;
+        text-align: center !important;
+    }
+
+    @media (max-width: 600px) {
+        .st-key-bottom_navigation {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            border-radius: 16px 16px 0 0 !important;
+            padding: 7px 5px calc(8px + env(safe-area-inset-bottom)) 5px !important;
+        }
+
+        .st-key-bottom_navigation [data-testid="stHorizontalBlock"] {
+            flex-wrap: nowrap !important;
+            gap: 2px !important;
+        }
+
+        .st-key-bottom_navigation [data-testid="column"] {
+            flex: 1 1 25% !important;
+            width: 25% !important;
+            min-width: 0 !important;
+            max-width: 25% !important;
+        }
+
+        .st-key-bottom_navigation button {
+            min-height: 47px !important;
+            font-size: 10px !important;
+            padding: 4px 0 !important;
+        }
     }
 
     .st-key-bottom_navigation button[kind="secondary"] {
