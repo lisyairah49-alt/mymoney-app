@@ -246,3 +246,16 @@ with tab3:
         st.write("")
         
         if not df_tapis.empty:
+            df_keluar = df_tapis[df_tapis["Jenis"] == "Duit Keluar"]
+            if not df_keluar.empty and pilihan_kategori == "Semua":
+                st.write("**📊 Pecahan Perbelanjaan (Hasil Tapisan)**")
+                carta_data = df_keluar.groupby("Kategori")["Jumlah"].sum()
+                st.bar_chart(carta_data, color="#7C3AED")
+            
+            st.write(f"**📜 Senarai Rekod Dijumpai ({len(df_tapis)} transaksi)**")
+            df_papar = df_tapis.sort_values(by="Tarikh", ascending=False)
+            papar_kad_transaksi(df_papar, tunjuk_tarikh=True)
+        else:
+            st.warning("Tiada rekod yang sepadan dengan pilihan tapisan anda.")
+    else:
+        st.info("Belum ada sejarah rekod untuk dipaparkan.")
