@@ -46,24 +46,20 @@ st.markdown("""
         background: rgba(247, 245, 242, 0.92);
     }
 
-    
-        /* Hide Streamlit viewer badge and interface elements */
-    .viewerBadge_container__1QSob,
-    .viewerBadge_link__1S137,
-    .viewerBadge_text__1JaDK,
-    .styles_viewerBadge__1yB5_,
-    [class*="viewerBadge"],
+    /* Hide Streamlit interface elements that can safely be hidden. */
+    #MainMenu,
+    footer,
     [data-testid="stStatusWidget"],
+    [data-testid="manage-app-button"],
     [data-testid="stToolbar"],
     [data-testid="stDecoration"],
-    [data-testid="stDeployButton"],
     [data-testid="stAppDeployButton"],
-    footer,
-    #MainMenu {
+    .stDeployButton,
+    .viewerBadge_container__1QSob,
+    [class^="viewerBadge"] {
         display: none !important;
         visibility: hidden !important;
-        opacity: 0 !important;
-        pointer-events: none !important;
+        height: 0 !important;
     }
 
     /* Keep the top area clean without removing the app content. */
@@ -276,20 +272,6 @@ st.markdown("""
         margin: 10px 0;
     }
 
-    /* Bottom navigation */
-    div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"]),
-    div[data-testid="stHorizontalBlock"]:has(button[kind="primary"]) {
-        gap: 4px;
-    }
-
-    div[data-testid="stHorizontalBlock"]:has(button[key="nav_home"]) {
-        position: fixed !important;
-    }
-
-    .bottom-nav-spacer {
-        height: 78px;
-    }
-
     /* Keep chart backgrounds clean */
     [data-testid="stVegaLiteChart"] {
         background: #FFFFFF;
@@ -316,6 +298,112 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+# =========================================================
+# TOP NAVIGATION
+# =========================================================
+st.markdown("""
+<style>
+    /* Top navigation bar */
+    .st-key-top_navigation {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 99999 !important;
+        width: 100% !important;
+        background: rgba(255, 255, 255, 0.97) !important;
+        border: 1px solid #E9E3EC !important;
+        border-radius: 16px !important;
+        padding: 8px !important;
+        margin-bottom: 20px !important;
+        box-shadow: 0 4px 16px rgba(52, 45, 61, 0.07) !important;
+        box-sizing: border-box !important;
+    }
+
+    .st-key-top_navigation [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+        width: 100% !important;
+        align-items: center !important;
+    }
+
+    .st-key-top_navigation [data-testid="column"] {
+        min-width: 0 !important;
+        width: auto !important;
+        padding: 0 !important;
+    }
+
+    .st-key-top_navigation button {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 43px !important;
+        padding: 5px 2px !important;
+        border-radius: 11px !important;
+        font-size: clamp(9px, 2.5vw, 12px) !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+    }
+
+    .st-key-top_navigation button[kind="secondary"] {
+        background: transparent !important;
+        color: #827A89 !important;
+        border: 1px solid transparent !important;
+    }
+
+    .st-key-top_navigation button[kind="primary"] {
+        background: #EEE8F4 !important;
+        color: #514064 !important;
+        border: 1px solid #E2D8EA !important;
+    }
+
+    .st-key-top_navigation button p {
+        font-size: inherit !important;
+        margin: 0 !important;
+    }
+
+    @media (max-width: 600px) {
+        .st-key-top_navigation {
+            padding: 6px 4px !important;
+            border-radius: 13px !important;
+            margin-bottom: 17px !important;
+        }
+
+        .st-key-top_navigation button {
+            min-height: 42px !important;
+            font-size: 10px !important;
+            padding: 4px 1px !important;
+        }
+    }
+</style>
+""", unsafe_allow_html=True)
+
+with st.container(key="top_navigation"):
+    nav_cols = st.columns(4)
+
+    nav_items = [
+        ("Home", "🏠 Home"),
+        ("Rekod", "➕ Rekod"),
+        ("Analitik", "📊 Analitik"),
+        ("Sejarah", "🕘 Sejarah")
+    ]
+
+    for col, (page_name, label) in zip(nav_cols, nav_items):
+        with col:
+            button_type = (
+                "primary"
+                if st.session_state.page == page_name
+                else "secondary"
+            )
+
+            if st.button(
+                label,
+                key=f"nav_{page_name.lower()}",
+                type=button_type,
+                use_container_width=True
+            ):
+                st.session_state.page = page_name
+                st.rerun()
+
 
 # =========================================================
 # 3. GOOGLE SHEETS CONNECTION
@@ -874,151 +962,4 @@ elif st.session_state.page == "Sejarah":
         )
 
 
-# =========================================================
-# 10. BOTTOM NAVIGATION
-# =========================================================
-st.markdown('<div class="bottom-nav-spacer"></div>', unsafe_allow_html=True)
-
-st.markdown("""
-<style>
-    /* Fixed navigation bar */
-    .st-key-bottom_navigation {
-        position: fixed !important;
-        bottom: 0 !important;
-        left: 50% !important;
-        transform: translateX(-50%) !important;
-        width: 100vw !important;
-        max-width: 760px !important;
-        z-index: 99999 !important;
-        background: rgba(255, 255, 255, 0.98) !important;
-        border: 1px solid #E9E3EC !important;
-        border-bottom: none !important;
-        border-radius: 19px 19px 0 0 !important;
-        padding: 8px 7px 10px 7px !important;
-        box-shadow: 0 -5px 22px rgba(52, 45, 61, 0.08) !important;
-        box-sizing: border-box !important;
-    }
-
-    /* Use CSS Grid so Streamlit cannot stack the navigation columns on phones. */
-    .st-key-bottom_navigation [data-testid="stHorizontalBlock"] {
-        display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        grid-auto-flow: column !important;
-        align-items: stretch !important;
-        gap: 4px !important;
-        width: 100% !important;
-        min-width: 0 !important;
-    }
-
-    .st-key-bottom_navigation [data-testid="column"] {
-        display: block !important;
-        width: auto !important;
-        min-width: 0 !important;
-        max-width: none !important;
-        flex: none !important;
-        padding: 0 !important;
-    }
-
-    .st-key-bottom_navigation [data-testid="column"] > div,
-    .st-key-bottom_navigation [data-testid="column"] [data-testid="stButton"] {
-        width: 100% !important;
-        min-width: 0 !important;
-    }
-
-    .st-key-bottom_navigation button {
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        min-height: 49px !important;
-        padding: 5px 1px !important;
-        margin: 0 !important;
-        border-radius: 12px !important;
-        font-size: clamp(9px, 2.7vw, 12px) !important;
-        line-height: 1.2 !important;
-        font-weight: 700 !important;
-        white-space: pre-line !important;
-        overflow: hidden !important;
-    }
-
-    .st-key-bottom_navigation button p {
-        width: 100% !important;
-        font-size: inherit !important;
-        line-height: inherit !important;
-        margin: 0 !important;
-        white-space: pre-line !important;
-        text-align: center !important;
-    }
-
-    @media (max-width: 600px) {
-        .st-key-bottom_navigation {
-            left: 0 !important;
-            transform: none !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            border-radius: 16px 16px 0 0 !important;
-            padding: 7px 5px calc(8px + env(safe-area-inset-bottom)) 5px !important;
-        }
-
-        .st-key-bottom_navigation [data-testid="stHorizontalBlock"] {
-            display: grid !important;
-            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-            grid-auto-flow: column !important;
-            gap: 2px !important;
-        }
-
-        .st-key-bottom_navigation [data-testid="column"] {
-            min-width: 0 !important;
-            width: auto !important;
-            max-width: none !important;
-        }
-
-        .st-key-bottom_navigation button {
-            min-height: 47px !important;
-            font-size: 10px !important;
-            padding: 4px 0 !important;
-        }
-    }
-
-    .st-key-bottom_navigation button[kind="secondary"] {
-        background: transparent !important;
-        color: #827A89 !important;
-        border: 1px solid transparent !important;
-    }
-
-    .st-key-bottom_navigation button[kind="primary"] {
-        background: #EEE8F4 !important;
-        color: #514064 !important;
-        border: 1px solid #E2D8EA !important;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-with st.container(key="bottom_navigation"):
-    nav_cols = st.columns(4)
-
-    nav_items = [
-        ("Home", "🏠\nHome"),
-        ("Rekod", "➕\nRekod"),
-        ("Analitik", "📊\nAnalitik"),
-        ("Sejarah", "🕘\nSejarah")
-    ]
-
-    for col, (page_name, label) in zip(nav_cols, nav_items):
-        with col:
-            button_type = (
-                "primary"
-                if st.session_state.page == page_name
-                else "secondary"
-            )
-
-            if st.button(
-                label,
-                key=f"nav_{page_name.lower()}",
-                type=button_type,
-                use_container_width=True
-            ):
-                st.session_state.page = page_name
-                st.rerun()
 
