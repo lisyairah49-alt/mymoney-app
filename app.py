@@ -300,109 +300,82 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # =========================================================
-# TOP NAVIGATION
+# 2A. HAMBURGER NAVIGATION (TOP LEFT)
 # =========================================================
 st.markdown("""
 <style>
-    /* Top navigation bar */
-    .st-key-top_navigation {
-        position: sticky !important;
-        top: 0 !important;
-        z-index: 99999 !important;
-        width: 100% !important;
-        background: rgba(255, 255, 255, 0.97) !important;
+    /* Hamburger menu button */
+    div[data-testid="stPopover"] > button {
+        background: #FFFFFF !important;
+        color: #514064 !important;
         border: 1px solid #E9E3EC !important;
-        border-radius: 16px !important;
-        padding: 8px !important;
-        margin-bottom: 20px !important;
-        box-shadow: 0 4px 16px rgba(52, 45, 61, 0.07) !important;
-        box-sizing: border-box !important;
-    }
-
-    .st-key-top_navigation [data-testid="stHorizontalBlock"] {
-        display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 5px !important;
-        width: 100% !important;
-        align-items: center !important;
-    }
-
-    .st-key-top_navigation [data-testid="column"] {
-        min-width: 0 !important;
-        width: auto !important;
-        padding: 0 !important;
-    }
-
-    .st-key-top_navigation button {
-        width: 100% !important;
-        min-width: 0 !important;
-        min-height: 43px !important;
-        padding: 5px 2px !important;
-        border-radius: 11px !important;
-        font-size: clamp(9px, 2.5vw, 12px) !important;
+        border-radius: 12px !important;
+        min-width: 46px !important;
+        min-height: 42px !important;
+        font-size: 22px !important;
         font-weight: 700 !important;
-        white-space: nowrap !important;
+        box-shadow: 0 3px 12px rgba(52, 45, 61, 0.06) !important;
+        margin-bottom: 8px !important;
     }
 
-    .st-key-top_navigation button[kind="secondary"] {
-        background: transparent !important;
-        color: #827A89 !important;
-        border: 1px solid transparent !important;
+    /* Navigation items inside the opened menu */
+    [data-testid="stPopoverBody"] {
+        background: #FFFFFF !important;
+        border: 1px solid #E9E3EC !important;
+        border-radius: 14px !important;
+        padding: 12px !important;
     }
 
-    .st-key-top_navigation button[kind="primary"] {
+    [data-testid="stPopoverBody"] .stButton > button {
+        width: 100% !important;
+        min-height: 43px !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        border-radius: 10px !important;
+        font-weight: 650 !important;
+        margin: 3px 0 !important;
+    }
+
+    [data-testid="stPopoverBody"] .stButton > button[kind="primary"] {
         background: #EEE8F4 !important;
         color: #514064 !important;
         border: 1px solid #E2D8EA !important;
     }
 
-    .st-key-top_navigation button p {
-        font-size: inherit !important;
-        margin: 0 !important;
-    }
-
-    @media (max-width: 600px) {
-        .st-key-top_navigation {
-            padding: 6px 4px !important;
-            border-radius: 13px !important;
-            margin-bottom: 17px !important;
-        }
-
-        .st-key-top_navigation button {
-            min-height: 42px !important;
-            font-size: 10px !important;
-            padding: 4px 1px !important;
-        }
+    [data-testid="stPopoverBody"] .stButton > button[kind="secondary"] {
+        background: #FFFFFF !important;
+        color: #514064 !important;
+        border: 1px solid transparent !important;
     }
 </style>
 """, unsafe_allow_html=True)
 
-with st.container(key="top_navigation"):
-    nav_cols = st.columns(4)
+with st.popover("☰", help="Buka menu navigasi", type="secondary"):
+    st.markdown("### 💜 MyMoney Wallet")
+    st.caption("Pilih halaman")
 
     nav_items = [
-        ("Home", "🏠 Home"),
-        ("Rekod", "➕ Rekod"),
-        ("Analitik", "📊 Analitik"),
-        ("Sejarah", "🕘 Sejarah")
+        ("Home", "🏠  Home"),
+        ("Rekod", "➕  Rekod Transaksi"),
+        ("Analitik", "📊  Analitik"),
+        ("Sejarah", "🕘  Sejarah Transaksi")
     ]
 
-    for col, (page_name, label) in zip(nav_cols, nav_items):
-        with col:
-            button_type = (
-                "primary"
-                if st.session_state.page == page_name
-                else "secondary"
-            )
+    for page_name, label in nav_items:
+        button_type = (
+            "primary"
+            if st.session_state.page == page_name
+            else "secondary"
+        )
 
-            if st.button(
-                label,
-                key=f"nav_{page_name.lower()}",
-                type=button_type,
-                use_container_width=True
-            ):
-                st.session_state.page = page_name
-                st.rerun()
+        if st.button(
+            label,
+            key=f"menu_{page_name.lower()}",
+            type=button_type,
+            use_container_width=True
+        ):
+            st.session_state.page = page_name
+            st.rerun()
 
 
 # =========================================================
