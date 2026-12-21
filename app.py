@@ -82,15 +82,10 @@ st.markdown("""
 
 @st.cache_resource
 def init_connection():
-    scope = [
-        "https://google.com",
-        "https://googleapis.com"
-    ]
     if "gcp_service_account" in st.secrets:
-        creds = ServiceAccountCredentials.from_json_keyfile_dict(st.secrets["gcp_service_account"], scope)
+        client = gspread.service_account_from_dict(dict(st.secrets["gcp_service_account"]))
     else:
-        creds = ServiceAccountCredentials.from_json_keyfile_name("kunci.json", scope)
-    client = gspread.authorize(creds)
+        client = gspread.service_account(filename="kunci.json")
     return client.open("MyMoney").sheet1
 
 sheet = init_connection()
