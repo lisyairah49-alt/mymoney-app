@@ -879,40 +879,43 @@ st.markdown("""
         box-sizing: border-box !important;
     }
 
-    /* Force all four navigation items to stay on ONE horizontal row,
-       including on narrow mobile screens. */
+    /* Use CSS Grid so Streamlit cannot stack the navigation columns on phones. */
     .st-key-bottom_navigation [data-testid="stHorizontalBlock"] {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        grid-auto-flow: column !important;
         align-items: stretch !important;
-        justify-content: space-between !important;
         gap: 4px !important;
         width: 100% !important;
+        min-width: 0 !important;
     }
 
     .st-key-bottom_navigation [data-testid="column"] {
-        display: flex !important;
-        flex: 1 1 25% !important;
-        width: 25% !important;
+        display: block !important;
+        width: auto !important;
         min-width: 0 !important;
-        max-width: 25% !important;
-        padding: 0 1px !important;
+        max-width: none !important;
+        flex: none !important;
+        padding: 0 !important;
     }
 
-    .st-key-bottom_navigation [data-testid="column"] > div {
+    .st-key-bottom_navigation [data-testid="column"] > div,
+    .st-key-bottom_navigation [data-testid="column"] [data-testid="stButton"] {
         width: 100% !important;
         min-width: 0 !important;
     }
 
     .st-key-bottom_navigation button {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
         width: 100% !important;
         min-width: 0 !important;
         min-height: 49px !important;
         padding: 5px 1px !important;
         margin: 0 !important;
         border-radius: 12px !important;
-        font-size: clamp(10px, 2.8vw, 12px) !important;
+        font-size: clamp(9px, 2.7vw, 12px) !important;
         line-height: 1.2 !important;
         font-weight: 700 !important;
         white-space: pre-line !important;
@@ -920,6 +923,7 @@ st.markdown("""
     }
 
     .st-key-bottom_navigation button p {
+        width: 100% !important;
         font-size: inherit !important;
         line-height: inherit !important;
         margin: 0 !important;
@@ -929,22 +933,25 @@ st.markdown("""
 
     @media (max-width: 600px) {
         .st-key-bottom_navigation {
-            width: 100vw !important;
-            max-width: 100vw !important;
+            left: 0 !important;
+            transform: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
             border-radius: 16px 16px 0 0 !important;
             padding: 7px 5px calc(8px + env(safe-area-inset-bottom)) 5px !important;
         }
 
         .st-key-bottom_navigation [data-testid="stHorizontalBlock"] {
-            flex-wrap: nowrap !important;
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            grid-auto-flow: column !important;
             gap: 2px !important;
         }
 
         .st-key-bottom_navigation [data-testid="column"] {
-            flex: 1 1 25% !important;
-            width: 25% !important;
             min-width: 0 !important;
-            max-width: 25% !important;
+            width: auto !important;
+            max-width: none !important;
         }
 
         .st-key-bottom_navigation button {
