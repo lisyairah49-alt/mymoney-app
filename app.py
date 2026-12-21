@@ -179,3 +179,39 @@ elif st.session_state.page == "Sejarah":
             elif mod_tarikh == "Julat Tarikh":
                 c1, c2 = st.columns(2)
                 t_mula = c1.date_input("Dari", value=df["Tarikh"].min())
+                t_akhir = c2.date_input("Hingga", value=df["Tarikh"].max())
+                df_tapis = df_tapis[(df_tapis["Tarikh"] >= t_mula) & (df_tapis["Tarikh"] <= t_akhir)]
+
+            f1, f2 = st.columns(2)
+            p_jenis = f1.selectbox("Jenis:", ["Semua", "Duit Keluar", "Duit Masuk"])
+            p_kat = f2.selectbox("Kategori:", ["Semua"] + sorted(df["Kategori"].unique().tolist()))
+            if p_jenis != "Semua":
+                df_tapis = df_tapis[df_tapis["Jenis"] == p_jenis]
+            if p_kat != "Semua":
+                df_tapis = df_tapis[df_tapis["Kategori"] == p_kat]
+
+            cari = st.text_input("🔎 Cari Nota:", placeholder="Unifi, Nasi, Grab...")
+            if cari:
+                df_tapis = df_tapis[df_tapis["Nota"].str.contains(cari, case=False, na=False)]
+
+        if not df_tapis.empty:
+            st.write(f"**Dijumpai {len(df_tapis)} rekod:**")
+            papar_kad(df_tapis.sort_values(by="Tarikh", ascending=False), tunjuk_tarikh=True)
+        else:
+            st.warning("Tiada rekod sepadan.")
+    else:
+        st.info("Belum ada sejarah rekod.")
+
+nav1, nav2, nav3, nav4 = st.columns(4)
+if nav1.button("🏠\nHome", key="nav_home"):
+    st.session_state.page = "Home"
+    st.rerun()
+if nav2.button("➕\nRekod", key="nav_rekod"):
+    st.session_state.page = "Rekod"
+    st.rerun()
+if nav3.button("📊\nAnalitik", key="nav_analitik"):
+    st.session_state.page = "Analitik"
+    st.rerun()
+if nav4.button("🕒\nSejarah", key="nav_sejarah"):
+    st.session_state.page = "Sejarah"
+    st.rerun()
