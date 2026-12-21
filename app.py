@@ -30,12 +30,18 @@ st.markdown("""
         margin-bottom: 18px;
     }
     .bank-card p, .bank-card div, .bank-card span { color: white !important; }
+    [data-testid="stMetric"] {
+        background-color: #FFFDF9;
+        border: 1px solid #DDD6FE;
+        border-left: 5px solid #6D28D9;
+        padding: 14px;
+        border-radius: 16px;
+    }
     [data-testid="stForm"], [data-testid="stExpander"] {
         background-color: #FFFDF9;
         border: 1px solid #E9D5FF;
         border-radius: 20px;
         padding: 16px;
-        box-shadow: 0 4px 14px rgba(109, 40, 217, 0.05);
     }
     [data-testid="stFormSubmitButton"] > button {
         background: linear-gradient(135deg, #6D28D9 0%, #2563EB 100%) !important;
@@ -44,7 +50,6 @@ st.markdown("""
         border-radius: 14px !important;
         padding: 14px 24px !important;
         font-weight: 700 !important;
-        font-size: 16px !important;
     }
     [data-testid="stFormSubmitButton"] > button p { color: #FFFFFF !important; }
     div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"]) {
@@ -103,44 +108,17 @@ def load_data():
     df["Nota"] = df["Nota"].astype(str)
     return df
 
-def papar_kad_transaksi(dataframe, tunjuk_tarikh=True):
+def papar_kad(dataframe, tunjuk_tarikh=True):
     for _, row in dataframe.iterrows():
-        warna_teks = "#DC2626" if row["Jenis"] == "Duit Keluar" else "#059669"
-        tanda = "-" if row["Jenis"] == "Duit Keluar" else "+"
-        nota_papar = row['Nota'] if row['Nota'] and row['Nota'] != "nan" else row['Jenis']
-        tarikh_cantik = row["Tarikh"].strftime("%d %b") if tunjuk_tarikh else "Hari Ini"
-        ikon = row['Kategori'].split(" ")[0]
-        nama_kat = " ".join(row['Kategori'].split(" ")[1:])
-        st.markdown(f"""
-        <div style="background: #FFFDF9; padding: 12px 14px; border-radius: 16px; margin-bottom: 10px; border: 1px solid #EDE9FE; display: flex; justify-content: space-between; align-items: center;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <div style="width: 42px; height: 42px; background: #EDE9FE; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;">{ikon}</div>
-                <div>
-                    <div style="font-weight: 700; font-size: 15px; color: #1E1B4B;">{nama_kat}</div>
-                    <div style="font-size: 12px; color: #64748B;">{nota_papar}</div>
-                </div>
-            </div>
-            <div style="text-align: right;">
-                <div style="font-weight: 800; font-size: 15px; color: {warna_teks};">{tanda}RM {row['Jumlah']:.2f}</div>
-                <div style="font-size: 11px; color: #3B82F6; font-weight: 600;">{tarikh_cantik}</div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        tanda = "🔴 -" if row["Jenis"] == "Duit Keluar" else "🟢 +"
+        nota_txt = f" ({row['Nota']})" if row['Nota'] and row['Nota'] != "nan" else ""
+        tkh = f" • {row['Tarikh'].strftime('%d %b')}" if tunjuk_tarikh else ""
+        st.info(f"**{row['Kategori']}**{nota_txt}{tkh}  \n**{tanda}RM {row['Jumlah']:.2f}**")
 
 df = load_data()
 hari_ini = datetime.today().date()
 
-st.markdown(f"""
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-    <div>
-        <div style="font-size: 13px; color: #64748B; font-weight: 600;">Selamat Kembali 👋</div>
-        <div style="font-size: 22px; font-weight: 800; color: #2E1065;">MyMoney Wallet</div>
-    </div>
-    <div style="background: #DBEAFE; color: #1D4ED8; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;">
-        📅 {hari_ini.strftime('%d %b %Y')}
-    </div>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(f"### 👋 MyMoney Wallet • `{hari_ini.strftime('%d %b %Y')}`")
 
 if st.session_state.page == "Hari Ini":
     masuk_all = df[df["Jenis"] == "Duit Masuk"]["Jumlah"].sum() if not df.empty else 0.0
@@ -148,14 +126,9 @@ if st.session_state.page == "Hari Ini":
     baki_semasa = masuk_all - keluar_all
     st.markdown(f"""
     <div class="bank-card">
-        <div style="display: flex; justify-content: space-between; font-size: 13px; opacity: 0.9;">
-            <span>Baki Keseluruhan</span><span>MYR ••••••••</span>
-        </div>
+        <div style="font-size: 13px; opacity: 0.9;">Baki Keseluruhan • MYR</div>
         <div style="font-size: 32px; font-weight: 800; margin: 8px 0;">RM {baki_semasa:,.2f}</div>
-        <div style="display: flex; justify-content: space-between; font-size: 13px; background: rgba(255,255,255,0.16); padding: 10px 14px; border-radius: 12px; margin-top: 10px;">
-            <div>💰 Masuk: <b>RM {masuk_all:,.2f}</b></div>
-            <div>💸 Keluar: <b>RM {keluar_all:,.2f}</b></div>
-        </div>
+        <div style="font-size: 13px;">💰 Masuk: <b>RM {masuk_all:,.2f}</b> &nbsp;|&nbsp; 💸 Keluar: <b>RM {keluar_all:,.2f}</b></div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -176,11 +149,11 @@ if st.session_state.page == "Hari Ini":
     if not df.empty:
         df_hari_ini = df[df["Tarikh"] == hari_ini]
         if not df_hari_ini.empty:
-            papar_kad_transaksi(df_hari_ini.iloc[::-1], tunjuk_tarikh=False)
+            papar_kad(df_hari_ini.iloc[::-1], tunjuk_tarikh=False)
         else:
-            st.info("Tiada rekod transaksi hari ini. Tekan '+ Rekod' di bawah.")
+            st.warning("Tiada rekod transaksi hari ini. Tekan '+ Rekod' di bawah.")
     else:
-        st.info("Belum ada rekod dalam sistem.")
+        st.warning("Belum ada rekod dalam sistem.")
 
 elif st.session_state.page == "Rekod":
     st.markdown("### ➕ Catat Transaksi Baharu")
@@ -212,4 +185,36 @@ elif st.session_state.page == "Analitik":
         keluar_bln = df_bulan[df_bulan["Jenis"] == "Duit Keluar"]["Jumlah"].sum()
         masuk_bln = df_bulan[df_bulan["Jenis"] == "Duit Masuk"]["Jumlah"].sum()
 
-        st.markdown(f"""
+        c_a, c_b = st.columns(2)
+        c_a.metric("💸 Total Spending", f"RM {keluar_bln:,.2f}")
+        c_b.metric("💰 Total Masuk", f"RM {masuk_bln:,.2f}")
+
+        df_keluar = df_bulan[df_bulan["Jenis"] == "Duit Keluar"].copy()
+        if not df_keluar.empty:
+            st.markdown("#### 📈 Trend Perbelanjaan Harian")
+            df_keluar["Hari"] = pd.to_datetime(df_keluar["Tarikh"]).dt.strftime("%d %b")
+            trend_harian = df_keluar.groupby("Hari", as_index=False)["Jumlah"].sum()
+            bar_harian = alt.Chart(trend_harian).mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8, color="#7C3AED", size=24).encode(
+                x=alt.X("Hari:N", title=None, axis=alt.Axis(labelAngle=0)),
+                y=alt.Y("Jumlah:Q", title="RM"),
+                tooltip=["Hari", alt.Tooltip("Jumlah", format=",.2f")]
+            ).properties(height=210).configure_view(strokeWidth=0).configure(background="#FFFDF9")
+            st.altair_chart(bar_harian, use_container_width=True)
+
+            st.markdown("#### 🏷️ Pecahan Kategori")
+            kat_bulan = df_keluar.groupby("Kategori", as_index=False)["Jumlah"].sum().sort_values(by="Jumlah", ascending=False).reset_index(drop=True)
+            cols_kat = st.columns(3)
+            for idx, row in kat_bulan.iterrows():
+                with cols_kat[idx % 3]:
+                    st.metric(row["Kategori"], f"RM {row['Jumlah']:.0f}")
+        else:
+            st.info("Tiada rekod duit keluar pada bulan ini.")
+    else:
+        st.info("Belum ada data untuk dianalisis.")
+
+elif st.session_state.page == "Sejarah":
+    st.markdown("### 🔍 Sejarah & Carian")
+    if not df.empty:
+        with st.expander("🎛️ Tapis Ikut Tarikh, Jenis & Kategori", expanded=True):
+            mod_tarikh = st.radio("Tempoh:", ["Ikut Bulan", "Julat Tarikh", "Semua"], horizontal=True)
+            df_tapis = df.copy()
