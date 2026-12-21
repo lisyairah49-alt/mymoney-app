@@ -11,8 +11,9 @@ if "page" not in st.session_state:
 
 st.markdown("""
 <style>
-    .stApp { background-color: #F7F3EB; color: #1E1B4B; padding-bottom: 90px; }
+    .stApp { background-color: #F7F3EB; color: #1E1B4B; padding-bottom: 85px; }
     header[data-testid="stHeader"] { background-color: #F7F3EB; }
+    #MainMenu, footer, [data-testid="stStatusWidget"], [data-testid="manage-app-button"] { display: none !important; }
     h1, h2, h3, h4 { color: #2E1065 !important; font-weight: 800 !important; }
     label, p { color: #2E1065 !important; }
     input, select, textarea, [data-baseweb="select"] > div, [data-baseweb="input"] > div {
@@ -40,22 +41,29 @@ st.markdown("""
     }
     [data-testid="stFormSubmitButton"] > button p { color: #FFFFFF !important; }
     div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"]) {
-        position: fixed; bottom: 0; left: 0; right: 0;
-        background-color: #FFFDF9; padding: 8px 10px 10px 10px;
-        border-top: 1px solid #E5DECE; box-shadow: 0 -4px 16px rgba(30, 27, 75, 0.08);
-        z-index: 9999; max-width: 730px; margin: 0 auto; border-radius: 20px 20px 0 0;
+        position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+        display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+        justify-content: space-around !important; align-items: center !important;
+        background-color: #FFFDF9 !important; padding: 6px 4px 8px 4px !important;
+        border-top: 1px solid #E5DECE !important; box-shadow: 0 -4px 16px rgba(30, 27, 75, 0.1) !important;
+        z-index: 99999 !important; max-width: 730px !important; margin: 0 auto !important;
+        border-radius: 20px 20px 0 0 !important; gap: 2px !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"]) > div {
+        width: 25% !important; min-width: 25% !important; flex: 1 1 25% !important;
     }
     button[kind="secondary"] {
         background: transparent !important; border: none !important; box-shadow: none !important;
-        padding: 4px 2px !important; width: 100% !important; display: flex !important;
-        flex-direction: column !important; align-items: center !important; border-radius: 12px !important;
+        padding: 4px 0px !important; width: 100% !important; display: flex !important;
+        flex-direction: column !important; align-items: center !important; justify-content: center !important;
+        border-radius: 12px !important;
     }
     button[kind="secondary"] p {
-        font-size: 12px !important; font-weight: 600 !important; line-height: 1.3 !important;
-        text-align: center !important; white-space: pre-line !important; color: #64748B !important;
+        font-size: 11px !important; font-weight: 700 !important; line-height: 1.25 !important;
+        text-align: center !important; white-space: pre-line !important; color: #64748B !important; margin: 0 !important;
     }
-    button[kind="secondary"]:hover { background-color: #F3E8FF !important; }
-    button[kind="secondary"]:hover p { color: #6D28D9 !important; }
+    button[kind="secondary"]:hover, button[kind="secondary"]:focus { background-color: #EDE9FE !important; }
+    button[kind="secondary"]:hover p, button[kind="secondary"]:focus p { color: #6D28D9 !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -112,7 +120,7 @@ if st.session_state.page == "Home":
     if not df_hari_ini.empty:
         papar_kad(df_hari_ini.iloc[::-1], tunjuk_tarikh=False)
     else:
-        st.warning("Tiada rekod transaksi hari ini. Tekan '+ Rekod' di bawah.")
+        st.info("Tiada rekod transaksi hari ini. Tekan '+ Rekod' di bawah.")
 
 elif st.session_state.page == "Rekod":
     st.markdown("### ➕ Catat Transaksi Baharu")
@@ -169,49 +177,3 @@ elif st.session_state.page == "Analitik":
 elif st.session_state.page == "Sejarah":
     st.markdown("### 🔍 Sejarah & Carian")
     if not df.empty:
-        with st.expander("🎛️ Tapis Ikut Tarikh, Jenis & Kategori", expanded=True):
-            mod_tarikh = st.radio("Tempoh:", ["Ikut Bulan", "Julat Tarikh", "Semua"], horizontal=True)
-            df_tapis = df.copy()
-            if mod_tarikh == "Ikut Bulan":
-                df_tapis["Tahun_Bulan"] = pd.to_datetime(df_tapis["Tarikh"]).dt.strftime("%Y-%m")
-                bulan_dipilih = st.selectbox("Bulan:", sorted(df_tapis["Tahun_Bulan"].unique(), reverse=True))
-                df_tapis = df_tapis[df_tapis["Tahun_Bulan"] == bulan_dipilih]
-            elif mod_tarikh == "Julat Tarikh":
-                c1, c2 = st.columns(2)
-                t_mula = c1.date_input("Dari", value=df["Tarikh"].min())
-                t_akhir = c2.date_input("Hingga", value=df["Tarikh"].max())
-                df_tapis = df_tapis[(df_tapis["Tarikh"] >= t_mula) & (df_tapis["Tarikh"] <= t_akhir)]
-
-            f1, f2 = st.columns(2)
-            p_jenis = f1.selectbox("Jenis:", ["Semua", "Duit Keluar", "Duit Masuk"])
-            p_kat = f2.selectbox("Kategori:", ["Semua"] + sorted(df["Kategori"].unique().tolist()))
-            if p_jenis != "Semua":
-                df_tapis = df_tapis[df_tapis["Jenis"] == p_jenis]
-            if p_kat != "Semua":
-                df_tapis = df_tapis[df_tapis["Kategori"] == p_kat]
-
-            cari = st.text_input("🔎 Cari Nota:", placeholder="Unifi, Nasi, Grab...")
-            if cari:
-                df_tapis = df_tapis[df_tapis["Nota"].str.contains(cari, case=False, na=False)]
-
-        if not df_tapis.empty:
-            st.write(f"**Dijumpai {len(df_tapis)} rekod:**")
-            papar_kad(df_tapis.sort_values(by="Tarikh", ascending=False), tunjuk_tarikh=True)
-        else:
-            st.warning("Tiada rekod sepadan.")
-    else:
-        st.info("Belum ada sejarah rekod.")
-
-nav1, nav2, nav3, nav4 = st.columns(4)
-if nav1.button("🏠\nHome", key="nav_home"):
-    st.session_state.page = "Home"
-    st.rerun()
-if nav2.button("➕\nRekod", key="nav_rekod"):
-    st.session_state.page = "Rekod"
-    st.rerun()
-if nav3.button("📊\nAnalitik", key="nav_analitik"):
-    st.session_state.page = "Analitik"
-    st.rerun()
-if nav4.button("🕒\nSejarah", key="nav_sejarah"):
-    st.session_state.page = "Sejarah"
-    st.rerun()
