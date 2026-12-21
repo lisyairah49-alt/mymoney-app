@@ -16,10 +16,8 @@ st.markdown("""
     h1, h2, h3, h4 { color: #2E1065 !important; font-weight: 800 !important; }
     label, p { color: #2E1065 !important; }
     input, select, textarea, [data-baseweb="select"] > div, [data-baseweb="input"] > div {
-        background-color: #FFFDF9 !important;
-        color: #1E1B4B !important;
-        border: 1.5px solid #DDD6FE !important;
-        border-radius: 12px !important;
+        background-color: #FFFDF9 !important; color: #1E1B4B !important;
+        border: 1.5px solid #DDD6FE !important; border-radius: 12px !important;
     }
     .bank-card {
         background: linear-gradient(135deg, #6D28D9 0%, #4F46E5 55%, #2563EB 100%);
