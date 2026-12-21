@@ -46,8 +46,13 @@ st.markdown("""
         background: rgba(247, 245, 242, 0.92);
     }
 
-    #MainMenu, footer, [data-testid="stStatusWidget"],
-    [data-testid="manage-app-button"] {
+    #MainMenu,
+    footer,
+    [data-testid="stStatusWidget"],
+    [data-testid="manage-app-button"],
+    [data-testid="stToolbar"],
+    .viewerBadge_container__1QSob,
+    [class^="viewerBadge"] {
         display: none !important;
     }
 
@@ -58,9 +63,9 @@ st.markdown("""
     }
 
     h1, h2, h3, h4 {
-        color: var(--primary-dark) !important;
+        color: #2E1065 !important;
         letter-spacing: -0.3px;
-        font-weight: 750 !important;
+        font-weight: 800 !important;
     }
 
     p, label, [data-testid="stMarkdownContainer"] {
