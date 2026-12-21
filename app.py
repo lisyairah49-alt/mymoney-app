@@ -46,14 +46,25 @@ st.markdown("""
         background: rgba(247, 245, 242, 0.92);
     }
 
+    /* Hide Streamlit interface elements that can safely be hidden. */
     #MainMenu,
     footer,
     [data-testid="stStatusWidget"],
     [data-testid="manage-app-button"],
     [data-testid="stToolbar"],
+    [data-testid="stDecoration"],
+    [data-testid="stAppDeployButton"],
+    .stDeployButton,
     .viewerBadge_container__1QSob,
     [class^="viewerBadge"] {
         display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+    }
+
+    /* Keep the top area clean without removing the app content. */
+    [data-testid="stHeader"] {
+        background: transparent !important;
     }
 
     .block-container {
@@ -63,9 +74,9 @@ st.markdown("""
     }
 
     h1, h2, h3, h4 {
-        color: #2E1065 !important;
+        color: var(--primary-dark) !important;
         letter-spacing: -0.3px;
-        font-weight: 800 !important;
+        font-weight: 750 !important;
     }
 
     p, label, [data-testid="stMarkdownContainer"] {
