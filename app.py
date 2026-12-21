@@ -22,22 +22,22 @@ st.markdown("""
     }
     .bank-card {
         background: linear-gradient(135deg, #6D28D9 0%, #4F46E5 55%, #2563EB 100%);
-        border-radius: 22px; padding: 22px; color: white !important;
-        box-shadow: 0 12px 24px rgba(109, 40, 217, 0.25); margin-bottom: 18px;
+        border-radius: 22px; padding: 20px; color: white !important;
+        box-shadow: 0 10px 20px rgba(109, 40, 217, 0.25); margin-bottom: 16px;
     }
     .bank-card p, .bank-card div, .bank-card span { color: white !important; }
     [data-testid="stMetric"] {
         background-color: #FFFDF9; border: 1px solid #DDD6FE;
-        border-left: 5px solid #6D28D9; padding: 14px; border-radius: 16px;
+        border-left: 5px solid #6D28D9; padding: 12px; border-radius: 14px;
     }
     [data-testid="stForm"], [data-testid="stExpander"] {
         background-color: #FFFDF9; border: 1px solid #E9D5FF;
-        border-radius: 20px; padding: 16px;
+        border-radius: 18px; padding: 14px;
     }
     [data-testid="stFormSubmitButton"] > button {
         background: linear-gradient(135deg, #6D28D9 0%, #2563EB 100%) !important;
         color: #FFFFFF !important; border: none !important;
-        border-radius: 14px !important; padding: 14px 24px !important; font-weight: 700 !important;
+        border-radius: 14px !important; padding: 12px 20px !important; font-weight: 700 !important;
     }
     [data-testid="stFormSubmitButton"] > button p { color: #FFFFFF !important; }
     div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"]) {
@@ -47,16 +47,15 @@ st.markdown("""
         background-color: #FFFDF9 !important; padding: 6px 4px 8px 4px !important;
         border-top: 1px solid #E5DECE !important; box-shadow: 0 -4px 16px rgba(30, 27, 75, 0.1) !important;
         z-index: 99999 !important; max-width: 730px !important; margin: 0 auto !important;
-        border-radius: 20px 20px 0 0 !important; gap: 2px !important;
+        border-radius: 20px 20px 0 0 !important;
     }
     div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"]) > div {
         width: 25% !important; min-width: 25% !important; flex: 1 1 25% !important;
     }
     button[kind="secondary"] {
         background: transparent !important; border: none !important; box-shadow: none !important;
-        padding: 4px 0px !important; width: 100% !important; display: flex !important;
-        flex-direction: column !important; align-items: center !important; justify-content: center !important;
-        border-radius: 12px !important;
+        padding: 4px 0 !important; width: 100% !important; display: flex !important;
+        flex-direction: column !important; align-items: center !important; border-radius: 12px !important;
     }
     button[kind="secondary"] p {
         font-size: 11px !important; font-weight: 700 !important; line-height: 1.25 !important;
@@ -101,18 +100,18 @@ st.markdown(f"### 👋 MyMoney Wallet • `{hari_ini.strftime('%d %b %Y')}`")
 if st.session_state.page == "Home":
     masuk_all = df[df["Jenis"] == "Duit Masuk"]["Jumlah"].sum() if not df.empty else 0.0
     keluar_all = df[df["Jenis"] == "Duit Keluar"]["Jumlah"].sum() if not df.empty else 0.0
-    baki_semasa = masuk_all - keluar_all
-    st.markdown(f'<div class="bank-card"><div style="font-size:13px;opacity:0.9;">Baki Keseluruhan • MYR</div><div style="font-size:32px;font-weight:800;margin:8px 0;">RM {baki_semasa:,.2f}</div><div style="font-size:13px;">💰 Masuk: <b>RM {masuk_all:,.2f}</b> &nbsp;|&nbsp; 💸 Keluar: <b>RM {keluar_all:,.2f}</b></div></div>', unsafe_allow_html=True)
+    baki = masuk_all - keluar_all
+    st.markdown(f'<div class="bank-card"><div style="font-size:13px;opacity:0.9;">Baki Keseluruhan • MYR</div><div style="font-size:32px;font-weight:800;margin:8px 0;">RM {baki:,.2f}</div><div style="font-size:13px;">💰 Masuk: <b>RM {masuk_all:,.2f}</b> | 💸 Keluar: <b>RM {keluar_all:,.2f}</b></div></div>', unsafe_allow_html=True)
 
     if not df.empty and not df[df["Jenis"] == "Duit Keluar"].empty:
         st.markdown("#### 🍩 Ringkasan Perbelanjaan")
         kat_sum = df[df["Jenis"] == "Duit Keluar"].groupby("Kategori", as_index=False)["Jumlah"].sum()
         palet = ["#6D28D9", "#3B82F6", "#8B5CF6", "#60A5FA", "#4F46E5", "#A78BFA", "#93C5FD"]
-        donut = alt.Chart(kat_sum).mark_arc(innerRadius=55, outerRadius=95, cornerRadius=6).encode(
+        donut = alt.Chart(kat_sum).mark_arc(innerRadius=50, outerRadius=90, cornerRadius=6).encode(
             theta=alt.Theta(field="Jumlah", type="quantitative"),
-            color=alt.Color(field="Kategori", type="nominal", scale=alt.Scale(range=palet), legend=alt.Legend(orient="right", title=None)),
+            color=alt.Color(field="Kategori", type="nominal", scale=alt.Scale(range=palet), legend=alt.Legend(orient="bottom", columns=2, title=None)),
             tooltip=["Kategori", alt.Tooltip("Jumlah", format=",.2f")]
-        ).properties(height=220).configure_view(strokeWidth=0).configure(background="#FFFDF9")
+        ).properties(height=250).configure_view(strokeWidth=0).configure(background="#FFFDF9")
         st.altair_chart(donut, use_container_width=True)
 
     st.markdown("#### 📅 Transaksi Hari Ini")
@@ -120,60 +119,62 @@ if st.session_state.page == "Home":
     if not df_hari_ini.empty:
         papar_kad(df_hari_ini.iloc[::-1], tunjuk_tarikh=False)
     else:
-        st.info("Tiada rekod transaksi hari ini. Tekan '+ Rekod' di bawah.")
+        st.info("Tiada rekod hari ini. Tekan '+ Rekod' di bawah.")
 
 elif st.session_state.page == "Rekod":
-    st.markdown("### ➕ Catat Transaksi Baharu")
+    st.markdown("### ➕ Catat Transaksi")
     senarai_kat = ["🍔 Makan & Minum", "🧾 Bil & Utiliti", "⛽ Pengangkutan", "🛍️ Belanja Harian", "🎓 Kolej / Belajar", "💵 Gaji / Elaun", "✨ Lain-lain"]
     with st.form("borang_duit", clear_on_submit=True):
-        jenis = st.radio("Jenis Transaksi", ["💸 Duit Keluar", "💰 Duit Masuk"], horizontal=True)
-        col_a, col_b = st.columns(2)
-        with col_a:
-            tarikh = st.date_input("Tarikh", hari_ini)
-        with col_b:
-            jumlah = st.number_input("Jumlah (RM)", min_value=0.10, format="%.2f", step=1.00)
+        jenis = st.radio("Jenis", ["💸 Duit Keluar", "💰 Duit Masuk"], horizontal=True)
+        c1, c2 = st.columns(2)
+        tarikh = c1.date_input("Tarikh", hari_ini)
+        jumlah = c2.number_input("Jumlah (RM)", min_value=0.10, format="%.2f", step=1.00)
         kategori = st.selectbox("Kategori", senarai_kat)
-        nota = st.text_input("Nota Ringkas", placeholder="Contoh: Nasi Ayam / Bayar Unifi")
+        nota = st.text_input("Nota", placeholder="Contoh: Nasi Ayam / Bil Unifi")
         if st.form_submit_button("Simpan Transaksi 💜", use_container_width=True):
             jenis_bersih = "Duit Keluar" if "Keluar" in jenis else "Duit Masuk"
             sheet.append_row([str(tarikh), jenis_bersih, kategori, float(jumlah), nota])
             st.toast("✅ Berjaya disimpan!", icon="💜")
-            st.success("Rekod berjaya dimasukkan ke MyMoney!")
+            st.success("Rekod berjaya dimasukkan!")
             st.rerun()
 
 elif st.session_state.page == "Analitik":
-    st.markdown("### 📊 Analitik Kewangan")
+    st.markdown("### 📊 Analitik Bulanan")
     if not df.empty:
-        df["Tahun_Bulan"] = pd.to_datetime(df["Tarikh"]).dt.strftime("%Y-%m")
-        bulan_dipilih = st.selectbox("📅 Pilih Bulan:", sorted(df["Tahun_Bulan"].unique(), reverse=True))
-        df_bulan = df[df["Tahun_Bulan"] == bulan_dipilih]
-        c_a, c_b = st.columns(2)
-        c_a.metric("💸 Total Spending", f"RM {df_bulan[df_bulan['Jenis']=='Duit Keluar']['Jumlah'].sum():,.2f}")
-        c_b.metric("💰 Total Masuk", f"RM {df_bulan[df_bulan['Jenis']=='Duit Masuk']['Jumlah'].sum():,.2f}")
+        df["Bulan"] = pd.to_datetime(df["Tarikh"]).dt.strftime("%Y-%m")
+        bulan_dipilih = st.selectbox("📅 Pilih Bulan:", sorted(df["Bulan"].unique(), reverse=True))
+        df_bln = df[df["Bulan"] == bulan_dipilih]
+        c1, c2 = st.columns(2)
+        c1.metric("💸 Keluar", f"RM {df_bln[df_bln['Jenis']=='Duit Keluar']['Jumlah'].sum():,.2f}")
+        c2.metric("💰 Masuk", f"RM {df_bln[df_bln['Jenis']=='Duit Masuk']['Jumlah'].sum():,.2f}")
 
-        df_keluar = df_bulan[df_bulan["Jenis"] == "Duit Keluar"].copy()
-        if not df_keluar.empty:
-            st.markdown("#### 📈 Trend Perbelanjaan Harian")
-            df_keluar["Hari"] = pd.to_datetime(df_keluar["Tarikh"]).dt.strftime("%d %b")
-            trend_harian = df_keluar.groupby("Hari", as_index=False)["Jumlah"].sum()
-            bar_harian = alt.Chart(trend_harian).mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8, color="#7C3AED", size=24).encode(
+        df_kel = df_bln[df_bln["Jenis"] == "Duit Keluar"].copy()
+        if not df_kel.empty:
+            st.markdown("#### 📈 Trend Harian")
+            df_kel["Hari"] = pd.to_datetime(df_kel["Tarikh"]).dt.strftime("%d %b")
+            trend = df_kel.groupby("Hari", as_index=False)["Jumlah"].sum()
+            bar = alt.Chart(trend).mark_bar(cornerRadiusTopLeft=8, cornerRadiusTopRight=8, color="#7C3AED", size=22).encode(
                 x=alt.X("Hari:N", title=None, axis=alt.Axis(labelAngle=0)),
                 y=alt.Y("Jumlah:Q", title="RM"),
                 tooltip=["Hari", alt.Tooltip("Jumlah", format=",.2f")]
-            ).properties(height=210).configure_view(strokeWidth=0).configure(background="#FFFDF9")
-            st.altair_chart(bar_harian, use_container_width=True)
+            ).properties(height=200).configure_view(strokeWidth=0).configure(background="#FFFDF9")
+            st.altair_chart(bar, use_container_width=True)
 
             st.markdown("#### 🏷️ Pecahan Kategori")
-            kat_bulan = df_keluar.groupby("Kategori", as_index=False)["Jumlah"].sum().sort_values(by="Jumlah", ascending=False).reset_index(drop=True)
-            cols_kat = st.columns(3)
-            for idx, row in kat_bulan.iterrows():
-                with cols_kat[idx % 3]:
-                    st.metric(row["Kategori"], f"RM {row['Jumlah']:.0f}")
+            kat_bln = df_kel.groupby("Kategori", as_index=False)["Jumlah"].sum().sort_values(by="Jumlah", ascending=False)
+            for _, row in kat_bln.iterrows():
+                st.metric(row["Kategori"], f"RM {row['Jumlah']:.2f}")
         else:
-            st.info("Tiada rekod duit keluar pada bulan ini.")
+            st.info("Tiada rekod duit keluar bulan ini.")
     else:
         st.info("Belum ada data untuk dianalisis.")
 
 elif st.session_state.page == "Sejarah":
     st.markdown("### 🔍 Sejarah & Carian")
     if not df.empty:
+        with st.expander("🎛️ Tapis Rekod", expanded=True):
+            mod = st.radio("Tempoh:", ["Ikut Bulan", "Julat Tarikh", "Semua"], horizontal=True)
+            df_tapis = df.copy()
+            if mod == "Ikut Bulan":
+                df_tapis["Bulan"] = pd.to_datetime(df_tapis["Tarikh"]).dt.strftime("%Y-%m")
+                bln = st.selectbox("Bulan:", sorted(df_tapis["Bulan"].unique(), reverse=True))
