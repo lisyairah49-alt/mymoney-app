@@ -478,7 +478,7 @@ st.markdown(
     """
     <div class="brand-row">
         <div class="brand-icon">↗</div>
-        <div class="brand-name">LiysaMoney - NyxCielo</div>
+        <div class="brand-name">LisyaMoney - NyxCielo</div>
     </div>
     <div class="brand-subtitle">Rising softly alisya. I know u can do it :)</div>
     """,
@@ -517,20 +517,25 @@ if st.session_state.page == "Rekod":
 
     st.markdown('<div class="page-title">Catat transaksi</div>', unsafe_allow_html=True)
 
-    jumlah_masuk = (
-        df.loc[df["Jenis"] == "Duit Masuk", "Jumlah"].sum()
-        if not df.empty else 0.0
-    )
-    jumlah_keluar = (
-        df.loc[df["Jenis"] == "Duit Keluar", "Jumlah"].sum()
-        if not df.empty else 0.0
-    )
+    # Ringkasan pada halaman utama hanya mengira transaksi bulan semasa.
+    df_bulan_ini = df[
+        pd.to_datetime(df["Tarikh"], errors="coerce").dt.strftime("%Y-%m")
+        == hari_ini.strftime("%Y-%m")
+    ] if not df.empty else df.copy()
+
+    jumlah_masuk = df_bulan_ini.loc[
+        df_bulan_ini["Jenis"] == "Duit Masuk", "Jumlah"
+    ].sum()
+    jumlah_keluar = df_bulan_ini.loc[
+        df_bulan_ini["Jenis"] == "Duit Keluar", "Jumlah"
+    ].sum()
     baki = jumlah_masuk - jumlah_keluar
 
+    nama_bulan_ini = hari_ini.strftime("%B %Y")
     st.markdown(
         f"""
         <div class="balance-card">
-            <div class="balance-label">BAKI KESELURUHAN · MYR</div>
+            <div class="balance-label">BAKI BULAN SEMASA · {nama_bulan_ini.upper()} · MYR</div>
             <div class="balance-value">RM {baki:,.2f}</div>
             <div class="balance-bottom">
                 <span>Masuk: <b class="balance-in">RM {jumlah_masuk:,.2f}</b></span>
@@ -574,7 +579,7 @@ if st.session_state.page == "Rekod":
             key="kategori_perbelanjaan"
         )
     else:
-        st.caption("Untuk duit masuk, anda hanya perlu isi jumlah dan nota.")
+        st.caption("Haaaa Alhamdulillah duit masyuk, masyuk banyak-banyak lagi AAMIIN...")
 
     with st.form("borang_transaksi", clear_on_submit=True):
         st.markdown(
@@ -659,27 +664,51 @@ elif st.session_state.page == "Sejarah":
     )
 
     if not df.empty:
-        total_masuk = df.loc[df["Jenis"] == "Duit Masuk", "Jumlah"].sum()
-        total_keluar = df.loc[df["Jenis"] == "Duit Keluar", "Jumlah"].sum()
+        st.markdown('<div class="section-title">Ringkasan bulanan</div>', unsafe_allow_html=True)
 
-        c1, c2 = st.columns(2)
-        c1.metric("↑ Jumlah duit masuk", f"RM {total_masuk:,.2f}")
-        c2.metric("↓ Jumlah duit keluar", f"RM {total_keluar:,.2f}")
+        bulan_values = sorted(
+            pd.to_datetime(df["Tarikh"], errors="coerce").dt.strftime("%Y-%m").dropna().unique(),
+            reverse=True
+        )
+        bulan_semasa = hari_ini.strftime("%Y-%m")
+        pilihan_bulan = ["Semua bulan"] + bulan_values
+        index_bulan = pilihan_bulan.index(bulan_semasa) if bulan_semasa in pilihan_bulan else 0
 
-        st.markdown('<div class="section-title">Tapis rekod</div>', unsafe_allow_html=True)
+        bulan_filter = st.selectbox(
+            "Pilih bulan untuk ringkasan dan rekod",
+            pilihan_bulan,
+            index=index_bulan,
+            format_func=lambda value: (
+                "Semua bulan" if value == "Semua bulan"
+                else pd.to_datetime(value + "-01").strftime("%B %Y")
+            ),
+            key="pilih_bulan_ringkasan"
+        )
+
+        if bulan_filter == "Semua bulan":
+            df_bulan = df.copy()
+            label_ringkasan = "Keseluruhan rekod"
+        else:
+            df_bulan = df[
+                pd.to_datetime(df["Tarikh"], errors="coerce").dt.strftime("%Y-%m") == bulan_filter
+            ].copy()
+            label_ringkasan = pd.to_datetime(bulan_filter + "-01").strftime("%B %Y")
+
+        total_masuk = df_bulan.loc[df_bulan["Jenis"] == "Duit Masuk", "Jumlah"].sum()
+        total_keluar = df_bulan.loc[df_bulan["Jenis"] == "Duit Keluar", "Jumlah"].sum()
+        baki_bulan = total_masuk - total_keluar
+
+        st.caption(f"Ringkasan untuk: {label_ringkasan}")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("↑ Duit masuk", f"RM {total_masuk:,.2f}")
+        c2.metric("↓ Duit keluar", f"RM {total_keluar:,.2f}")
+        c3.metric("Baki", f"RM {baki_bulan:,.2f}")
+
+        st.markdown('<div class="section-title">Senarai transaksi</div>', unsafe_allow_html=True)
 
         jenis_filter = st.selectbox(
             "Jenis transaksi",
             ["Semua", "Duit Masuk", "Duit Keluar"]
-        )
-
-        bulan_values = sorted(
-            pd.to_datetime(df["Tarikh"]).dt.strftime("%Y-%m").unique(),
-            reverse=True
-        )
-        bulan_filter = st.selectbox(
-            "Bulan",
-            ["Semua bulan"] + bulan_values
         )
 
         carian = st.text_input(
@@ -687,15 +716,10 @@ elif st.session_state.page == "Sejarah":
             placeholder="Taip untuk mencari..."
         )
 
-        df_tapis = df.copy()
+        df_tapis = df_bulan.copy()
 
         if jenis_filter != "Semua":
             df_tapis = df_tapis[df_tapis["Jenis"] == jenis_filter]
-
-        if bulan_filter != "Semua bulan":
-            df_tapis = df_tapis[
-                pd.to_datetime(df_tapis["Tarikh"]).dt.strftime("%Y-%m") == bulan_filter
-            ]
 
         if carian.strip():
             keyword = carian.strip().lower()
@@ -715,10 +739,14 @@ elif st.session_state.page == "Sejarah":
                 ["Tarikh", "Jenis", "Kategori", "Jumlah", "Nota"]
             ].to_csv(index=False).encode("utf-8-sig")
 
+            nama_fail = "MyMoney_Sejarah_Transaksi"
+            if bulan_filter != "Semua bulan":
+                nama_fail += "_" + bulan_filter
+
             st.download_button(
                 label="Muat turun rekod (CSV)",
                 data=csv_data,
-                file_name="MyMoney_Sejarah_Transaksi.csv",
+                file_name=nama_fail + ".csv",
                 mime="text/csv",
                 use_container_width=True
             )
