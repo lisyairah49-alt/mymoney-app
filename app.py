@@ -478,7 +478,7 @@ st.markdown(
     """
     <div class="brand-row">
         <div class="brand-icon">↗</div>
-        <div class="brand-name">LisyaMoney - NyxCielo</div>
+        <div class="brand-name">LiysaMoney - NyxCielo</div>
     </div>
     <div class="brand-subtitle">Rising softly alisya. I know u can do it :)</div>
     """,
@@ -611,18 +611,25 @@ if st.session_state.page == "Rekod":
                 st.stop()
 
             tarikh_rekod = datetime.now().date()
-            # Nota ialah pilihan: jika kosong, simpan sebagai teks kosong.
-            nota_simpan = (nota or "").strip()
+            # Nota ialah pilihan. Jika kosong, jangan hantar nilai nota
+            # kepada Google Sheets; sel di lajur Nota akan dibiarkan kosong.
+            nota_simpan = str(nota).strip() if nota else ""
+
+            baris_transaksi = [
+                tarikh_rekod.strftime("%Y-%m-%d"),
+                jenis,
+                kategori if jenis == "Duit Keluar" else "",
+                round(jumlah, 2)
+            ]
+
+            # Tambah lajur Nota hanya apabila pengguna benar-benar mengisinya.
+            # Jika kosong, Google Sheets membiarkan sel Nota kosong (blank).
+            if nota_simpan:
+                baris_transaksi.append(nota_simpan)
 
             try:
                 sheet.append_row(
-                    [
-                        tarikh_rekod.strftime("%Y-%m-%d"),
-                        jenis,
-                        kategori if jenis == "Duit Keluar" else "",
-                        round(jumlah, 2),
-                        nota_simpan
-                    ],
+                    baris_transaksi,
                     value_input_option="USER_ENTERED"
                 )
                 st.toast("Transaksi berjaya disimpan!", icon="✅")
