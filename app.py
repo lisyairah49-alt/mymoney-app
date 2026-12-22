@@ -1,385 +1,332 @@
 import streamlit as st
 import pandas as pd
 import gspread
-import altair as alt
-from datetime import datetime, date
+from datetime import datetime
 import html
 
 # =========================================================
 # 1. PAGE CONFIGURATION
 # =========================================================
 st.set_page_config(
-    page_title="MyMoney Wallet",
-    page_icon="💜",
+    page_title="MyMoney",
+    page_icon="💸",
     layout="centered",
     initial_sidebar_state="collapsed"
 )
 
+# Halaman pertama yang dibuka ialah halaman untuk memasukkan data.
 if "page" not in st.session_state:
-    st.session_state.page = "Home"
+    st.session_state.page = "Rekod"
 
 # =========================================================
-# 2. THEME & UI DESIGN
+# 2. THEME: DARK BEIGE + NEON BLUE + GREEN
 # =========================================================
 st.markdown("""
 <style>
     :root {
-        --background: #F7F5F2;
-        --surface: #FFFFFF;
-        --primary: #75618F;
-        --primary-dark: #514064;
-        --primary-soft: #EEE8F4;
-        --text: #342D3D;
-        --muted: #817987;
-        --border: #E9E3EC;
-        --green: #39866B;
-        --red: #C46D72;
+        --bg: #E9E0D2;
+        --surface: #F8F4EC;
+        --surface-2: #EFE8DC;
+        --dark: #292B2D;
+        --dark-2: #3B3E40;
+        --muted: #77766F;
+        --blue: #35B8F2;
+        --blue-soft: #DDF4FF;
+        --green: #39D98A;
+        --green-dark: #168A5A;
+        --border: #D8CEBF;
+        --red: #E47775;
     }
 
     .stApp {
-        background: var(--background);
-        color: var(--text);
-        padding-bottom: 100px;
+        background: var(--bg);
+        color: var(--dark);
+        padding-bottom: 5rem;
     }
 
-    [data-testid="stHeader"] {
-        background: rgba(247, 245, 242, 0.92);
-    }
-
-    /* Hide Streamlit interface elements that can safely be hidden. */
-    #MainMenu,
-    footer,
-    [data-testid="stStatusWidget"],
-    [data-testid="manage-app-button"],
-    [data-testid="stToolbar"],
-    [data-testid="stDecoration"],
-    [data-testid="stAppDeployButton"],
-    .stDeployButton,
-    .viewerBadge_container__1QSob,
+    #MainMenu, footer, [data-testid="stStatusWidget"],
+    [data-testid="manage-app-button"], [data-testid="stToolbar"],
+    [data-testid="stDecoration"], [data-testid="stAppDeployButton"],
+    .stDeployButton, .viewerBadge_container__1QSob,
     [class^="viewerBadge"] {
         display: none !important;
         visibility: hidden !important;
-        height: 0 !important;
     }
 
-    /* Keep the top area clean without removing the app content. */
     [data-testid="stHeader"] {
         background: transparent !important;
     }
 
     .block-container {
-        max-width: 760px;
-        padding-top: 1.5rem;
-        padding-bottom: 7rem;
+        max-width: 720px;
+        padding-top: 1.4rem;
+        padding-bottom: 5rem;
     }
 
     h1, h2, h3, h4 {
-        color: var(--primary-dark) !important;
-        letter-spacing: -0.3px;
-        font-weight: 750 !important;
+        color: var(--dark) !important;
+        letter-spacing: -0.4px;
+        font-weight: 800 !important;
     }
 
     p, label, [data-testid="stMarkdownContainer"] {
-        color: var(--text);
+        color: var(--dark);
     }
 
-    .app-heading {
-        color: var(--primary-dark);
+    .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 0 0 4px 0;
+    }
+
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: var(--dark);
+        color: var(--green);
+        font-size: 22px;
+        box-shadow: 0 5px 15px rgba(41,43,45,.14);
+    }
+
+    .brand-name {
+        color: var(--dark);
         font-size: 25px;
-        font-weight: 800;
-        margin-bottom: 2px;
+        font-weight: 850;
+        line-height: 1.1;
     }
 
-    .app-subheading {
+    .brand-subtitle {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 3px 0 19px 54px;
+    }
+
+    .page-title {
+        color: var(--dark);
+        font-size: 23px;
+        font-weight: 850;
+        margin: 14px 0 3px 0;
+    }
+
+    .page-hint {
         color: var(--muted);
         font-size: 13px;
         margin-bottom: 18px;
     }
 
-    .section-heading {
-        color: var(--primary-dark);
-        font-size: 17px;
-        font-weight: 750;
-        margin: 22px 0 10px 0;
-    }
-
-    /* Balance card */
-    .bank-card {
-        background: linear-gradient(135deg, #75618F 0%, #625078 58%, #514064 100%);
-        border-radius: 22px;
-        padding: 23px;
-        color: #FFFFFF !important;
-        box-shadow: 0 10px 24px rgba(81, 64, 100, 0.16);
-        margin: 12px 0 18px 0;
-    }
-
-    .bank-card p, .bank-card div, .bank-card span {
-        color: #FFFFFF !important;
-    }
-
-    .balance-label {
-        font-size: 13px;
-        opacity: 0.88;
-        letter-spacing: 0.3px;
-    }
-
-    .balance-amount {
-        font-size: 32px;
-        line-height: 1.25;
+    .section-title {
+        color: var(--dark);
+        font-size: 16px;
         font-weight: 800;
-        margin: 8px 0 15px 0;
+        margin: 18px 0 9px 0;
     }
 
-    .balance-summary {
-        font-size: 13px;
-        opacity: 0.96;
-        line-height: 1.7;
+    .balance-card {
+        background: linear-gradient(135deg, #292B2D 0%, #3D4143 100%);
+        border: 1px solid rgba(57,217,138,.45);
+        border-radius: 24px;
+        padding: 21px 22px;
+        color: #F8F4EC !important;
+        box-shadow: 0 12px 25px rgba(41,43,45,.13);
+        margin: 12px 0 19px 0;
     }
 
-    /* Metric cards */
-    [data-testid="stMetric"] {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 13px 14px;
-        box-shadow: 0 3px 12px rgba(52, 45, 61, 0.035);
+    .balance-card * { color: #F8F4EC !important; }
+    .balance-label {
+        color: #C9C5BC !important;
+        font-size: 11px;
+        letter-spacing: 1.1px;
+        font-weight: 700;
     }
-
-    [data-testid="stMetricLabel"] {
-        color: var(--muted) !important;
+    .balance-value {
+        font-size: 31px;
+        line-height: 1.25;
+        font-weight: 850;
+        margin: 7px 0 15px 0;
     }
-
-    [data-testid="stMetricValue"] {
-        color: var(--primary-dark) !important;
-        font-weight: 750 !important;
+    .balance-bottom {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: #D9D5CC !important;
     }
+    .balance-in { color: var(--green) !important; font-weight: 800; }
+    .balance-out { color: var(--blue) !important; font-weight: 800; }
 
-    /* Forms, expanders and input fields */
     [data-testid="stForm"], [data-testid="stExpander"] {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 14px;
+        border-radius: 22px;
+        padding: 16px;
+        box-shadow: 0 5px 16px rgba(41,43,45,.045);
     }
 
     input, textarea, [data-baseweb="select"] > div,
     [data-baseweb="input"] > div {
-        background: #FFFEFD !important;
-        color: var(--text) !important;
-        border: 1px solid #DED6E5 !important;
-        border-radius: 11px !important;
+        background: #FFFCF6 !important;
+        color: var(--dark) !important;
+        border: 1px solid #D8CEBF !important;
+        border-radius: 13px !important;
     }
 
-    [data-testid="stDateInput"] input,
-    [data-testid="stNumberInput"] input {
-        background: #FFFEFD !important;
+    [data-testid="stNumberInput"] input,
+    [data-testid="stTextInput"] input {
+        background: #FFFCF6 !important;
     }
 
     div[role="radiogroup"] {
         gap: 10px;
     }
 
-    /* Buttons */
+    div[role="radiogroup"] label {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 10px 13px;
+    }
+
     .stButton > button, [data-testid="stFormSubmitButton"] > button,
     [data-testid="stDownloadButton"] > button {
-        border-radius: 12px !important;
-        font-weight: 700 !important;
-        min-height: 42px;
-        transition: all 0.2s ease;
+        border-radius: 14px !important;
+        min-height: 45px;
+        font-weight: 800 !important;
+        transition: .2s ease;
     }
 
     [data-testid="stFormSubmitButton"] > button,
     .stButton > button[kind="primary"] {
-        background: var(--primary) !important;
-        color: #FFFFFF !important;
-        border: 1px solid var(--primary) !important;
+        background: var(--green) !important;
+        color: #17251E !important;
+        border: 1px solid var(--green) !important;
     }
 
     [data-testid="stFormSubmitButton"] > button p,
     .stButton > button[kind="primary"] p {
-        color: #FFFFFF !important;
+        color: #17251E !important;
+        font-weight: 850 !important;
     }
 
     .stButton > button[kind="secondary"],
     [data-testid="stDownloadButton"] > button {
-        background: #FFFFFF !important;
-        color: var(--primary-dark) !important;
+        background: var(--surface) !important;
+        color: var(--dark) !important;
         border: 1px solid var(--border) !important;
     }
 
     .stButton > button:hover,
     [data-testid="stFormSubmitButton"] > button:hover {
-        border-color: var(--primary) !important;
-        filter: brightness(0.98);
+        filter: brightness(.97);
+        border-color: var(--blue) !important;
     }
 
-    /* Transaction cards */
     .transaction-card {
-        background: #FFFFFF;
+        background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 15px;
-        padding: 13px 15px;
-        margin: 8px 0;
-        box-shadow: 0 3px 10px rgba(52, 45, 61, 0.025);
+        border-radius: 18px;
+        padding: 14px 16px;
+        margin: 9px 0;
+        box-shadow: 0 4px 13px rgba(41,43,45,.04);
     }
 
     .transaction-top {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        gap: 10px;
+        gap: 12px;
     }
 
-    .transaction-category {
-        color: var(--primary-dark);
-        font-weight: 750;
+    .transaction-type {
+        color: var(--dark);
         font-size: 14px;
+        font-weight: 850;
     }
 
     .transaction-note {
         color: var(--muted);
         font-size: 12px;
-        margin-top: 4px;
+        margin-top: 5px;
+        overflow-wrap: anywhere;
     }
 
     .transaction-date {
         color: var(--muted);
         font-size: 11px;
-        margin-top: 7px;
+        margin-top: 9px;
     }
 
     .amount-in {
-        color: var(--green) !important;
+        color: var(--green-dark) !important;
         font-size: 15px;
-        font-weight: 800;
+        font-weight: 900;
         white-space: nowrap;
     }
 
     .amount-out {
-        color: var(--red) !important;
+        color: #168AC1 !important;
         font-size: 15px;
-        font-weight: 800;
+        font-weight: 900;
         white-space: nowrap;
     }
 
+    .type-pill {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 4px 9px;
+        font-size: 10px;
+        font-weight: 850;
+        margin-bottom: 7px;
+    }
+    .pill-in { background: #DDF8E9; color: #168A5A; }
+    .pill-out { background: #DDF4FF; color: #167EAD; }
+
     .empty-state {
-        background: #FFFFFF;
-        border: 1px dashed #D8CEDF;
-        border-radius: 16px;
-        padding: 22px 16px;
+        background: var(--surface);
+        border: 1px dashed #C9BEAE;
+        border-radius: 18px;
+        padding: 25px 16px;
         text-align: center;
         color: var(--muted);
-        margin: 10px 0;
+        margin: 12px 0;
     }
 
-    /* Keep chart backgrounds clean */
-    [data-testid="stVegaLiteChart"] {
-        background: #FFFFFF;
+    [data-testid="stMetric"] {
+        background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 8px;
+        border-radius: 17px;
+        padding: 13px 14px;
     }
+    [data-testid="stMetricLabel"] { color: var(--muted) !important; }
+    [data-testid="stMetricValue"] { color: var(--dark) !important; font-weight: 850 !important; }
 
-    [data-testid="stDataFrame"] {
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        overflow: hidden;
+    .nav-caption {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .8px;
+        margin: 10px 0 7px 0;
     }
 
     @media (max-width: 600px) {
         .block-container {
             padding-left: 1rem;
             padding-right: 1rem;
-            padding-top: 1rem;
+            padding-top: .9rem;
         }
-        .balance-amount {
-            font-size: 29px;
-        }
+        .brand-name { font-size: 23px; }
+        .balance-value { font-size: 28px; }
+        [data-testid="stForm"] { padding: 12px; }
     }
 </style>
 """, unsafe_allow_html=True)
 
 # =========================================================
-# 2A. HAMBURGER NAVIGATION (TOP LEFT)
-# =========================================================
-st.markdown("""
-<style>
-    /* Hamburger menu button */
-    div[data-testid="stPopover"] > button {
-        background: #FFFFFF !important;
-        color: #514064 !important;
-        border: 1px solid #E9E3EC !important;
-        border-radius: 12px !important;
-        min-width: 46px !important;
-        min-height: 42px !important;
-        font-size: 22px !important;
-        font-weight: 700 !important;
-        box-shadow: 0 3px 12px rgba(52, 45, 61, 0.06) !important;
-        margin-bottom: 8px !important;
-    }
-
-    /* Navigation items inside the opened menu */
-    [data-testid="stPopoverBody"] {
-        background: #FFFFFF !important;
-        border: 1px solid #E9E3EC !important;
-        border-radius: 14px !important;
-        padding: 12px !important;
-    }
-
-    [data-testid="stPopoverBody"] .stButton > button {
-        width: 100% !important;
-        min-height: 43px !important;
-        text-align: left !important;
-        justify-content: flex-start !important;
-        border-radius: 10px !important;
-        font-weight: 650 !important;
-        margin: 3px 0 !important;
-    }
-
-    [data-testid="stPopoverBody"] .stButton > button[kind="primary"] {
-        background: #EEE8F4 !important;
-        color: #514064 !important;
-        border: 1px solid #E2D8EA !important;
-    }
-
-    [data-testid="stPopoverBody"] .stButton > button[kind="secondary"] {
-        background: #FFFFFF !important;
-        color: #514064 !important;
-        border: 1px solid transparent !important;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-with st.popover("☰", help="Buka menu navigasi", type="secondary"):
-    st.markdown("### 💜 MyMoney Wallet")
-    st.caption("Pilih halaman")
-
-    nav_items = [
-        ("Home", "🏠  Home"),
-        ("Rekod", "➕  Rekod Transaksi"),
-        ("Analitik", "📊  Analitik"),
-        ("Sejarah", "🕘  Sejarah Transaksi")
-    ]
-
-    for page_name, label in nav_items:
-        button_type = (
-            "primary"
-            if st.session_state.page == page_name
-            else "secondary"
-        )
-
-        if st.button(
-            label,
-            key=f"menu_{page_name.lower()}",
-            type=button_type,
-            use_container_width=True
-        ):
-            st.session_state.page = page_name
-            st.rerun()
-
-
-# =========================================================
-# 3. GOOGLE SHEETS CONNECTION
+# 3. GOOGLE SHEETS CONNECTION (KEKAL)
 # =========================================================
 @st.cache_resource
 def init_connection():
@@ -395,11 +342,11 @@ def init_connection():
 
 try:
     sheet = init_connection()
-except Exception as e:
+except Exception:
     st.error("Tidak dapat menyambung ke Google Sheets.")
     st.caption(
-        "Sila semak fail kunci.json atau tetapan Streamlit Secrets, "
-        "nama spreadsheet dan kebenaran akses Google Sheets."
+        "Semak fail kunci.json atau Streamlit Secrets, nama spreadsheet "
+        "MyMoney dan kebenaran akses Google Sheets."
     )
     st.stop()
 
@@ -409,70 +356,69 @@ except Exception as e:
 # =========================================================
 def load_data():
     data = sheet.get_all_records()
+    columns = ["Tarikh", "Jenis", "Kategori", "Jumlah", "Nota"]
 
     if not data:
-        return pd.DataFrame(
-            columns=["Tarikh", "Jenis", "Kategori", "Jumlah", "Nota"]
-        )
+        return pd.DataFrame(columns=columns)
 
     df = pd.DataFrame(data)
 
-    # Pastikan semua column yang diperlukan tersedia.
-    for column in ["Tarikh", "Jenis", "Kategori", "Jumlah", "Nota"]:
+    for column in columns:
         if column not in df.columns:
             df[column] = ""
 
     df["Tarikh"] = pd.to_datetime(
         df["Tarikh"], errors="coerce"
     ).dt.date
-
     df["Jumlah"] = pd.to_numeric(
         df["Jumlah"], errors="coerce"
     ).fillna(0)
-
-    df["Nota"] = df["Nota"].fillna("").astype(str)
     df["Jenis"] = df["Jenis"].fillna("").astype(str)
-    df["Kategori"] = df["Kategori"].fillna("Lain-lain").astype(str)
+    df["Kategori"] = df["Kategori"].fillna("").astype(str)
+    df["Nota"] = df["Nota"].fillna("").astype(str)
 
-    df = df.dropna(subset=["Tarikh"])
-    return df
+    return df.dropna(subset=["Tarikh"])
 
 
-def papar_kad(dataframe, tunjuk_tarikh=True):
-    """Papar transaksi dalam bentuk kad yang lebih mudah dibaca."""
+def papar_kad(dataframe):
+    """Papar setiap transaksi dalam kad ringkas."""
     for _, row in dataframe.iterrows():
         is_income = row["Jenis"] == "Duit Masuk"
-        tanda = "+" if is_income else "−"
+        sign = "+" if is_income else "−"
         amount_class = "amount-in" if is_income else "amount-out"
+        pill_class = "pill-in" if is_income else "pill-out"
+        type_label = "DUIT MASUK" if is_income else "DUIT KELUAR"
 
-        kategori = html.escape(str(row["Kategori"]))
-        nota = str(row["Nota"]).strip()
-        nota_html = (
-            f'<div class="transaction-note">{html.escape(nota)}</div>'
-            if nota and nota.lower() != "nan"
-            else ""
+        category = str(row["Kategori"]).strip()
+        if not category or category.lower() == "nan":
+            category = "Duit Masuk"
+
+        note = str(row["Nota"]).strip()
+        note_html = (
+            f'<div class="transaction-note">{html.escape(note)}</div>'
+            if note and note.lower() != "nan" else ""
         )
 
-        tarikh_html = ""
-        if tunjuk_tarikh and pd.notna(row["Tarikh"]):
-            tarikh_html = (
-                f'<div class="transaction-date">'
-                f'{row["Tarikh"].strftime("%d %b %Y")}</div>'
-            )
+        date_value = row["Tarikh"]
+        date_html = (
+            f'<div class="transaction-date">📅 {date_value.strftime("%d %b %Y")}</div>'
+            if pd.notna(date_value) else ""
+        )
 
         st.markdown(
             f"""
             <div class="transaction-card">
                 <div class="transaction-top">
                     <div>
-                        <div class="transaction-category">{kategori}</div>
-                        {nota_html}
+                        <span class="type-pill {pill_class}">{type_label}</span>
+                        <div class="transaction-type">{html.escape(category)}</div>
+                        {note_html}
                     </div>
                     <div class="{amount_class}">
-                        {tanda} RM {row["Jumlah"]:,.2f}
+                        {sign} RM {float(row["Jumlah"]):,.2f}
                     </div>
                 </div>
-                {tarikh_html}
+                {date_html}
             </div>
             """,
             unsafe_allow_html=True
@@ -487,173 +433,128 @@ def papar_empty_state(message):
 
 
 # =========================================================
-# 5. LOAD DATA & COMMON HEADER
+# 5. LOAD DATA + HEADER
 # =========================================================
 try:
     df = load_data()
-except Exception as e:
+except Exception:
     st.error("Data tidak dapat dimuatkan daripada Google Sheets.")
-    st.caption("Sila semak sambungan internet dan struktur Google Sheets.")
+    st.caption("Semak sambungan internet dan susunan lajur Google Sheets.")
     st.stop()
 
-hari_ini = datetime.today().date()
+hari_ini = datetime.now().date()
 
 st.markdown(
-    f"""
-    <div class="app-heading">💜 MyMoney Wallet</div>
-    <div class="app-subheading">
-        Urus kewangan harian anda dengan lebih mudah ·
-        {hari_ini.strftime("%d %B %Y")}
+    """
+    <div class="brand-row">
+        <div class="brand-icon">↗</div>
+        <div class="brand-name">MyMoney</div>
     </div>
+    <div class="brand-subtitle">Catat duit. Faham aliran kewangan.</div>
     """,
     unsafe_allow_html=True
 )
 
+# =========================================================
+# 6. SIMPLE TWO-PAGE NAVIGATION
+# =========================================================
+st.markdown('<div class="nav-caption">MENU UTAMA</div>', unsafe_allow_html=True)
+nav1, nav2 = st.columns(2)
+
+with nav1:
+    if st.button(
+        "＋  Masukkan Data",
+        type="primary" if st.session_state.page == "Rekod" else "secondary",
+        use_container_width=True
+    ):
+        st.session_state.page = "Rekod"
+        st.rerun()
+
+with nav2:
+    if st.button(
+        "▤  Sejarah Transaksi",
+        type="primary" if st.session_state.page == "Sejarah" else "secondary",
+        use_container_width=True
+    ):
+        st.session_state.page = "Sejarah"
+        st.rerun()
+
 
 # =========================================================
-# 6. HOME / DASHBOARD
+# 7. PAGE 1: INSERT DATA (DEFAULT LANDING PAGE)
 # =========================================================
-if st.session_state.page == "Home":
+if st.session_state.page == "Rekod":
 
-    masuk_all = (
-        df[df["Jenis"] == "Duit Masuk"]["Jumlah"].sum()
+    st.markdown('<div class="page-title">Catat transaksi</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="page-hint">Pilih jenis transaksi dan masukkan maklumat di bawah.</div>',
+        unsafe_allow_html=True
+    )
+
+    jumlah_masuk = (
+        df.loc[df["Jenis"] == "Duit Masuk", "Jumlah"].sum()
         if not df.empty else 0.0
     )
-    keluar_all = (
-        df[df["Jenis"] == "Duit Keluar"]["Jumlah"].sum()
+    jumlah_keluar = (
+        df.loc[df["Jenis"] == "Duit Keluar", "Jumlah"].sum()
         if not df.empty else 0.0
     )
-    baki = masuk_all - keluar_all
+    baki = jumlah_masuk - jumlah_keluar
 
     st.markdown(
         f"""
-        <div class="bank-card">
+        <div class="balance-card">
             <div class="balance-label">BAKI KESELURUHAN · MYR</div>
-            <div class="balance-amount">RM {baki:,.2f}</div>
-            <div class="balance-summary">
-                💰 Duit Masuk &nbsp; RM {masuk_all:,.2f}<br>
-                💸 Duit Keluar &nbsp; RM {keluar_all:,.2f}
+            <div class="balance-value">RM {baki:,.2f}</div>
+            <div class="balance-bottom">
+                <span>Masuk: <b class="balance-in">RM {jumlah_masuk:,.2f}</b></span>
+                <span>Keluar: <b class="balance-out">RM {jumlah_keluar:,.2f}</b></span>
             </div>
         </div>
         """,
         unsafe_allow_html=True
     )
 
-    st.markdown('<div class="section-heading">Ringkasan Kewangan</div>',
-                unsafe_allow_html=True)
-
-    col1, col2 = st.columns(2)
-    col1.metric("💰 Jumlah Masuk", f"RM {masuk_all:,.2f}")
-    col2.metric("💸 Jumlah Keluar", f"RM {keluar_all:,.2f}")
-
-    if not df.empty and not df[df["Jenis"] == "Duit Keluar"].empty:
-        st.markdown(
-            '<div class="section-heading">🍩 Ringkasan Perbelanjaan</div>',
-            unsafe_allow_html=True
-        )
-
-        kat_sum = (
-            df[df["Jenis"] == "Duit Keluar"]
-            .groupby("Kategori", as_index=False)["Jumlah"]
-            .sum()
-        )
-
-        palet = [
-            "#75618F", "#A994BC", "#D0C2DC", "#8E9AAB",
-            "#C49A9A", "#9CB8A8", "#D5B98C"
-        ]
-
-        donut = (
-            alt.Chart(kat_sum)
-            .mark_arc(innerRadius=58, outerRadius=100, cornerRadius=5)
-            .encode(
-                theta=alt.Theta(field="Jumlah", type="quantitative"),
-                color=alt.Color(
-                    field="Kategori",
-                    type="nominal",
-                    scale=alt.Scale(range=palet),
-                    legend=alt.Legend(
-                        orient="bottom",
-                        columns=2,
-                        title=None
-                    )
-                ),
-                tooltip=[
-                    "Kategori",
-                    alt.Tooltip("Jumlah", format=",.2f")
-                ]
-            )
-            .properties(height=260)
-            .configure_view(strokeWidth=0)
-            .configure(background="#FFFFFF")
-        )
-
-        st.altair_chart(donut, use_container_width=True)
-    else:
-        st.markdown(
-            '<div class="section-heading">🍩 Ringkasan Perbelanjaan</div>',
-            unsafe_allow_html=True
-        )
-        papar_empty_state("Belum ada rekod perbelanjaan untuk dipaparkan.")
-
-    st.markdown(
-        '<div class="section-heading">📅 Transaksi Hari Ini</div>',
-        unsafe_allow_html=True
-    )
-
-    df_hari_ini = (
-        df[df["Tarikh"] == hari_ini]
-        if not df.empty else pd.DataFrame()
-    )
-
-    if not df_hari_ini.empty:
-        papar_kad(df_hari_ini.iloc[::-1], tunjuk_tarikh=False)
-    else:
-        papar_empty_state(
-            "Tiada transaksi direkodkan hari ini. "
-            "Tekan Rekod untuk menambah transaksi baharu."
-        )
-
-
-# =========================================================
-# 7. ADD TRANSACTION
-# =========================================================
-elif st.session_state.page == "Rekod":
-
-    st.markdown("### ➕ Catat Transaksi")
-    st.caption("Masukkan maklumat duit masuk atau duit keluar anda.")
-
-    senarai_kat = [
-        "🍔 Makan & Minum",
-        "🧾 Bil & Utiliti",
-        "⛽ Pengangkutan",
-        "🛍️ Belanja Harian",
-        "🎓 Kolej / Belajar",
-        "💵 Gaji / Elaun",
-        "✨ Lain-lain"
+    senarai_kategori = [
+        "Makan & Minum",
+        "Bil & Utiliti",
+        "Pengangkutan",
+        "Belanja Harian",
+        "Kolej / Belajar",
+        "Gaji / Elaun",
+        "Lain-lain"
     ]
 
-    with st.form("borang_duit", clear_on_submit=True):
+    with st.form("borang_transaksi", clear_on_submit=True):
         jenis = st.radio(
-            "Jenis Transaksi",
-            ["💸 Duit Keluar", "💰 Duit Masuk"],
+            "Pilih jenis transaksi",
+            ["Duit Masuk", "Duit Keluar"],
             horizontal=True
         )
 
-        c1, c2 = st.columns(2)
-        tarikh = c1.date_input("Tarikh", hari_ini)
-        jumlah = c2.number_input(
+        kategori = ""
+        if jenis == "Duit Keluar":
+            kategori = st.selectbox(
+                "Kategori perbelanjaan",
+                senarai_kategori
+            )
+        else:
+            st.caption("Untuk duit masuk, anda hanya perlu isi jumlah dan nota.")
+
+        jumlah = st.number_input(
             "Jumlah (RM)",
-            min_value=0.10,
-            format="%.2f",
-            step=1.00
+            min_value=0.01,
+            value=1.00,
+            step=1.00,
+            format="%.2f"
         )
 
-        kategori = st.selectbox("Kategori", senarai_kat)
         nota = st.text_input(
-            "Nota (Pilihan)",
-            placeholder="Contoh: Nasi ayam, bil internet..."
+            "Nota (pilihan)",
+            placeholder="Contoh: Duit makan, gaji part-time..."
         )
+
+        st.caption(f"Tarikh rekod akan ditetapkan secara automatik: {hari_ini.strftime('%d %B %Y')}")
 
         submitted = st.form_submit_button(
             "Simpan Transaksi",
@@ -661,23 +562,21 @@ elif st.session_state.page == "Rekod":
         )
 
         if submitted:
-            jenis_bersih = (
-                "Duit Keluar" if "Keluar" in jenis else "Duit Masuk"
-            )
+            # Tarikh ditetapkan ketika pengguna menekan butang simpan.
+            tarikh_rekod = datetime.now().date()
 
             try:
                 sheet.append_row(
                     [
-                        str(tarikh),
-                        jenis_bersih,
-                        kategori,
+                        tarikh_rekod.strftime("%Y-%m-%d"),
+                        jenis,
+                        kategori if jenis == "Duit Keluar" else "",
                         float(jumlah),
                         nota.strip()
                     ],
                     value_input_option="USER_ENTERED"
                 )
-                st.toast("Transaksi berjaya disimpan!", icon="💜")
-                st.success("Rekod anda telah berjaya dimasukkan.")
+                st.toast("Transaksi berjaya disimpan!", icon="✅")
                 st.rerun()
             except Exception:
                 st.error(
@@ -685,254 +584,90 @@ elif st.session_state.page == "Rekod":
                     "Sila semak sambungan Google Sheets dan cuba lagi."
                 )
 
-
-# =========================================================
-# 8. MONTHLY ANALYTICS
-# =========================================================
-elif st.session_state.page == "Analitik":
-
-    st.markdown("### 📊 Analitik Kewangan")
-    st.caption("Lihat ringkasan duit masuk dan keluar mengikut bulan.")
-
+    st.markdown('<div class="section-title">Transaksi terkini</div>', unsafe_allow_html=True)
     if not df.empty:
-        df_analitik = df.copy()
-        df_analitik["Bulan"] = pd.to_datetime(
-            df_analitik["Tarikh"]
-        ).dt.strftime("%Y-%m")
-
-        bulan_list = sorted(
-            df_analitik["Bulan"].unique(),
-            reverse=True
-        )
-
-        bulan_dipilih = st.selectbox(
-            "📅 Pilih Bulan",
-            bulan_list
-        )
-
-        df_bln = df_analitik[
-            df_analitik["Bulan"] == bulan_dipilih
-        ]
-
-        jumlah_keluar = df_bln[
-            df_bln["Jenis"] == "Duit Keluar"
-        ]["Jumlah"].sum()
-
-        jumlah_masuk = df_bln[
-            df_bln["Jenis"] == "Duit Masuk"
-        ]["Jumlah"].sum()
-
-        baki_bulan = jumlah_masuk - jumlah_keluar
-
-        c1, c2 = st.columns(2)
-        c1.metric("💸 Duit Keluar", f"RM {jumlah_keluar:,.2f}")
-        c2.metric("💰 Duit Masuk", f"RM {jumlah_masuk:,.2f}")
-
-        st.metric("✨ Baki Bulan Ini", f"RM {baki_bulan:,.2f}")
-
-        df_kel = df_bln[
-            df_bln["Jenis"] == "Duit Keluar"
-        ].copy()
-
-        if not df_kel.empty:
-            st.markdown(
-                '<div class="section-heading">📈 Trend Perbelanjaan Harian</div>',
-                unsafe_allow_html=True
-            )
-
-            trend = (
-                df_kel.groupby("Tarikh", as_index=False)["Jumlah"]
-                .sum()
-                .sort_values("Tarikh")
-            )
-            trend["Hari"] = pd.to_datetime(
-                trend["Tarikh"]
-            ).dt.strftime("%d %b")
-
-            bar = (
-                alt.Chart(trend)
-                .mark_bar(
-                    cornerRadiusTopLeft=7,
-                    cornerRadiusTopRight=7,
-                    color="#8D79A5",
-                    size=25
-                )
-                .encode(
-                    x=alt.X(
-                        "Hari:N",
-                        title=None,
-                        sort=None,
-                        axis=alt.Axis(labelAngle=0)
-                    ),
-                    y=alt.Y("Jumlah:Q", title="Jumlah (RM)"),
-                    tooltip=[
-                        "Hari",
-                        alt.Tooltip("Jumlah", format=",.2f")
-                    ]
-                )
-                .properties(height=220)
-                .configure_view(strokeWidth=0)
-                .configure(background="#FFFFFF")
-            )
-
-            st.altair_chart(bar, use_container_width=True)
-
-            st.markdown(
-                '<div class="section-heading">🏷️ Pecahan Mengikut Kategori</div>',
-                unsafe_allow_html=True
-            )
-
-            kat_bln = (
-                df_kel.groupby("Kategori", as_index=False)["Jumlah"]
-                .sum()
-                .sort_values(by="Jumlah", ascending=False)
-            )
-
-            for _, row in kat_bln.iterrows():
-                st.metric(
-                    str(row["Kategori"]),
-                    f"RM {row['Jumlah']:,.2f}"
-                )
-        else:
-            papar_empty_state(
-                "Tiada rekod duit keluar untuk bulan yang dipilih."
-            )
+        papar_kad(df.sort_values("Tarikh", ascending=False).head(3))
     else:
-        papar_empty_state(
-            "Belum ada data untuk dianalisis. "
-            "Mulakan dengan merekod transaksi pertama anda."
-        )
+        papar_empty_state("Belum ada rekod. Transaksi pertama anda akan dipaparkan di sini.")
 
 
 # =========================================================
-# 9. TRANSACTION HISTORY & SEARCH
+# 8. PAGE 2: TRANSACTION HISTORY
 # =========================================================
 elif st.session_state.page == "Sejarah":
 
-    st.markdown("### 🔍 Sejarah Transaksi")
-    st.caption("Cari, tapis dan semak semua rekod kewangan anda.")
+    st.markdown('<div class="page-title">Sejarah transaksi</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="page-hint">Semak semula semua rekod duit masuk dan duit keluar anda.</div>',
+        unsafe_allow_html=True
+    )
 
     if not df.empty:
+        total_masuk = df.loc[df["Jenis"] == "Duit Masuk", "Jumlah"].sum()
+        total_keluar = df.loc[df["Jenis"] == "Duit Keluar", "Jumlah"].sum()
 
-        with st.expander("🎛️ Tapis Rekod", expanded=True):
+        c1, c2 = st.columns(2)
+        c1.metric("↑ Jumlah duit masuk", f"RM {total_masuk:,.2f}")
+        c2.metric("↓ Jumlah duit keluar", f"RM {total_keluar:,.2f}")
 
-            mod = st.radio(
-                "Tempoh Rekod",
-                ["Ikut Bulan", "Julat Tarikh", "Semua"],
-                horizontal=True
-            )
+        st.markdown('<div class="section-title">Tapis rekod</div>', unsafe_allow_html=True)
 
-            df_tapis = df.copy()
-
-            if mod == "Ikut Bulan":
-                df_tapis["Bulan"] = pd.to_datetime(
-                    df_tapis["Tarikh"]
-                ).dt.strftime("%Y-%m")
-
-                bln = st.selectbox(
-                    "Pilih Bulan",
-                    sorted(
-                        df_tapis["Bulan"].unique(),
-                        reverse=True
-                    )
-                )
-
-                df_tapis = df_tapis[df_tapis["Bulan"] == bln]
-
-            elif mod == "Julat Tarikh":
-                tarikh_min = min(df_tapis["Tarikh"])
-                tarikh_max = max(df_tapis["Tarikh"])
-
-                pilihan_tarikh = st.date_input(
-                    "Pilih Julat Tarikh",
-                    value=(tarikh_min, tarikh_max),
-                    min_value=tarikh_min,
-                    max_value=tarikh_max
-                )
-
-                if isinstance(pilihan_tarikh, tuple) and len(pilihan_tarikh) == 2:
-                    mula, akhir = pilihan_tarikh
-                    df_tapis = df_tapis[
-                        (df_tapis["Tarikh"] >= mula)
-                        & (df_tapis["Tarikh"] <= akhir)
-                    ]
-                else:
-                    st.info("Sila pilih tarikh mula dan tarikh akhir.")
-
-            jenis_filter = st.selectbox(
-                "Jenis Transaksi",
-                ["Semua Jenis", "Duit Masuk", "Duit Keluar"]
-            )
-
-            if jenis_filter != "Semua Jenis":
-                df_tapis = df_tapis[
-                    df_tapis["Jenis"] == jenis_filter
-                ]
-
-        kata_kunci = st.text_input(
-            "🔎 Cari transaksi",
-            placeholder="Cari kategori atau nota..."
+        jenis_filter = st.selectbox(
+            "Jenis transaksi",
+            ["Semua", "Duit Masuk", "Duit Keluar"]
         )
 
-        if kata_kunci.strip():
-            carian = kata_kunci.strip().lower()
+        bulan_values = sorted(
+            pd.to_datetime(df["Tarikh"]).dt.strftime("%Y-%m").unique(),
+            reverse=True
+        )
+        bulan_filter = st.selectbox(
+            "Bulan",
+            ["Semua bulan"] + bulan_values
+        )
+
+        carian = st.text_input(
+            "Cari kategori atau nota",
+            placeholder="Taip untuk mencari..."
+        )
+
+        df_tapis = df.copy()
+
+        if jenis_filter != "Semua":
+            df_tapis = df_tapis[df_tapis["Jenis"] == jenis_filter]
+
+        if bulan_filter != "Semua bulan":
             df_tapis = df_tapis[
-                df_tapis["Kategori"].str.lower().str.contains(
-                    carian, na=False
-                )
-                | df_tapis["Nota"].str.lower().str.contains(
-                    carian, na=False
-                )
+                pd.to_datetime(df_tapis["Tarikh"]).dt.strftime("%Y-%m") == bulan_filter
             ]
 
-        df_tapis = df_tapis.sort_values(
-            by="Tarikh",
-            ascending=False
-        )
+        if carian.strip():
+            keyword = carian.strip().lower()
+            df_tapis = df_tapis[
+                df_tapis["Kategori"].str.lower().str.contains(keyword, na=False)
+                | df_tapis["Nota"].str.lower().str.contains(keyword, na=False)
+            ]
+
+        df_tapis = df_tapis.sort_values("Tarikh", ascending=False)
 
         st.caption(f"{len(df_tapis)} rekod ditemui")
 
         if not df_tapis.empty:
-            masuk_tapis = df_tapis[
-                df_tapis["Jenis"] == "Duit Masuk"
-            ]["Jumlah"].sum()
+            papar_kad(df_tapis)
 
-            keluar_tapis = df_tapis[
-                df_tapis["Jenis"] == "Duit Keluar"
-            ]["Jumlah"].sum()
-
-            c1, c2 = st.columns(2)
-            c1.metric("Jumlah Masuk", f"RM {masuk_tapis:,.2f}")
-            c2.metric("Jumlah Keluar", f"RM {keluar_tapis:,.2f}")
-
-            st.markdown(
-                '<div class="section-heading">Senarai Rekod</div>',
-                unsafe_allow_html=True
-            )
-
-            papar_kad(df_tapis, tunjuk_tarikh=True)
-
-            # Download filtered records as CSV.
             csv_data = df_tapis[
                 ["Tarikh", "Jenis", "Kategori", "Jumlah", "Nota"]
             ].to_csv(index=False).encode("utf-8-sig")
 
             st.download_button(
-                label="⬇️ Muat Turun Rekod (CSV)",
+                label="Muat turun rekod (CSV)",
                 data=csv_data,
                 file_name="MyMoney_Sejarah_Transaksi.csv",
                 mime="text/csv",
                 use_container_width=True
             )
         else:
-            papar_empty_state(
-                "Tiada rekod yang sepadan dengan carian atau tapisan anda."
-            )
-
+            papar_empty_state("Tiada rekod yang sepadan dengan tapisan anda.")
     else:
-        papar_empty_state(
-            "Belum ada transaksi. Rekod yang disimpan akan dipaparkan di sini."
-        )
-
-
+        papar_empty_state("Belum ada transaksi. Rekod yang disimpan akan muncul di sini.")
 
