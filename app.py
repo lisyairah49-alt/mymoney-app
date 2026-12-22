@@ -3,6 +3,7 @@ import pandas as pd
 import gspread
 from datetime import datetime
 import html
+import textwrap
 
 # =========================================================
 # 1. PAGE CONFIGURATION
@@ -435,8 +436,7 @@ def papar_kad(dataframe):
             if pd.notna(date_value) else ""
         )
 
-        st.markdown(
-            f"""
+        card_html = textwrap.dedent(f"""
             <div class="transaction-card">
                 <div class="transaction-top">
                     <div>
@@ -450,9 +450,9 @@ def papar_kad(dataframe):
                 </div>
                 {date_html}
             </div>
-            """,
-            unsafe_allow_html=True
-        )
+        """).strip()
+
+        st.markdown(card_html, unsafe_allow_html=True)
 
 
 def papar_empty_state(message):
