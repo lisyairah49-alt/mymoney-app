@@ -478,7 +478,7 @@ st.markdown(
     """
     <div class="brand-row">
         <div class="brand-icon">↗</div>
-        <div class="brand-name">MyMoney</div>
+        <div class="brand-name">LisyaMoney - NyxCielo</div>
     </div>
     <div class="brand-subtitle">Rising softly lisya. I know you can do it :)</div>
     """,
@@ -516,10 +516,6 @@ with nav2:
 if st.session_state.page == "Rekod":
 
     st.markdown('<div class="page-title">Catat transaksi</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="page-hint">Pilih jenis transaksi dan masukkan maklumat di bawah.</div>',
-        unsafe_allow_html=True
-    )
 
     jumlah_masuk = (
         df.loc[df["Jenis"] == "Duit Masuk", "Jumlah"].sum()
