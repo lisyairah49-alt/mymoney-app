@@ -189,7 +189,8 @@ st.markdown("""
         margin: 14px 0 7px 2px;
     }
 
-    [data-testid="stNumberInput"] {
+    /* Amount field: paparan seperti input bank, tanpa butang + / - */
+    [data-testid="stTextInput"]:has(input[aria-label="Jumlah (RM)"]) {
         background: linear-gradient(135deg, #292B2D 0%, #3B3E40 100%);
         border: 1px solid rgba(57,217,138,.55);
         border-radius: 19px;
@@ -197,19 +198,7 @@ st.markdown("""
         box-shadow: 0 7px 17px rgba(41,43,45,.10);
     }
 
-    [data-testid="stNumberInput"] label {
-        color: #D9D5CC !important;
-        font-size: 11px !important;
-        font-weight: 750 !important;
-    }
-
-    [data-testid="stNumberInput"] [data-baseweb="input"] {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-
-    [data-testid="stNumberInput"] input {
+    [data-testid="stTextInput"]:has(input[aria-label="Jumlah (RM)"]) input {
         background: transparent !important;
         color: #39D98A !important;
         border: none !important;
@@ -219,18 +208,6 @@ st.markdown("""
         letter-spacing: .3px;
         padding: 5px 2px !important;
         min-height: 48px;
-    }
-
-    [data-testid="stNumberInput"] button {
-        background: #45494B !important;
-        color: #39D98A !important;
-        border: 1px solid #62686A !important;
-        border-radius: 10px !important;
-    }
-
-    [data-testid="stNumberInput"] button:hover {
-        border-color: #35B8F2 !important;
-        color: #35B8F2 !important;
     }
 
     div[role="radiogroup"] {
@@ -570,11 +547,17 @@ if st.session_state.page == "Rekod":
 
     senarai_kategori = [
         "Makan & Minum",
-        "Bil & Utiliti",
-        "Pengangkutan",
+        "Bil Utiliti",
+        "Pengangkutan / Transport",
+        "Barang Dapur",
+        "Sewa Rumah / Bilik",
         "Belanja Harian",
-        "Kolej / Belajar",
-        "Gaji / Elaun",
+        "Kesihatan",
+        "Pendidikan / Kolej",
+        "Telefon & Internet",
+        "Hiburan",
+        "Shopping",
+        "Komitmen / Hutang",
         "Lain-lain"
     ]
 
@@ -598,13 +581,12 @@ if st.session_state.page == "Rekod":
             '<div class="amount-entry-label">JUMLAH TRANSAKSI</div>',
             unsafe_allow_html=True
         )
-        jumlah = st.number_input(
+        jumlah_text = st.text_input(
             "Jumlah (RM)",
-            min_value=0.01,
-            value=1.00,
-            step=1.00,
-            format="%.2f",
-            label_visibility="collapsed"
+            value="0.00",
+            placeholder="0.00",
+            label_visibility="collapsed",
+            key="jumlah_transaksi"
         )
 
         nota = st.text_input(
@@ -620,6 +602,15 @@ if st.session_state.page == "Rekod":
         )
 
         if submitted:
+            # Terima jumlah biasa seperti 12, 12.5 atau 12.50.
+            try:
+                jumlah = float(jumlah_text.strip().replace(",", ""))
+                if jumlah <= 0:
+                    raise ValueError
+            except (ValueError, AttributeError):
+                st.error("Sila masukkan jumlah yang sah. Contoh: 12.50")
+                st.stop()
+
             # Tarikh ditetapkan ketika pengguna menekan butang simpan.
             tarikh_rekod = datetime.now().date()
 
@@ -629,7 +620,7 @@ if st.session_state.page == "Rekod":
                         tarikh_rekod.strftime("%Y-%m-%d"),
                         jenis,
                         kategori if jenis == "Duit Keluar" else "",
-                        float(jumlah),
+                        round(jumlah, 2),
                         nota.strip()
                     ],
                     value_input_option="USER_ENTERED"
