@@ -599,7 +599,7 @@ if st.session_state.page == "Rekod":
             placeholder="Contoh: Duit makan, gaji part-time..."
         )
 
-        st.caption(f"Tarikh rekod akan ditetapkan secara automatik: {hari_ini.strftime('%d %B %Y')}")
+        st.caption(f"Tarikh: {hari_ini.strftime('%d %B %Y')}")
 
         submitted = st.form_submit_button(
             "Simpan Transaksi",
@@ -658,10 +658,6 @@ if st.session_state.page == "Rekod":
 elif st.session_state.page == "Sejarah":
 
     st.markdown('<div class="page-title">Sejarah transaksi</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="page-hint">Semak semula semua rekod duit masuk dan duit keluar anda.</div>',
-        unsafe_allow_html=True
-    )
 
     if not df.empty:
         st.markdown('<div class="section-title">Ringkasan bulanan</div>', unsafe_allow_html=True)
