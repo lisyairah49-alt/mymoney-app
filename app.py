@@ -180,6 +180,59 @@ st.markdown("""
         background: #FFFCF6 !important;
     }
 
+    /* Bank-style amount field */
+    .amount-entry-label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: 1px;
+        margin: 14px 0 7px 2px;
+    }
+
+    [data-testid="stNumberInput"] {
+        background: linear-gradient(135deg, #292B2D 0%, #3B3E40 100%);
+        border: 1px solid rgba(57,217,138,.55);
+        border-radius: 19px;
+        padding: 13px 15px;
+        box-shadow: 0 7px 17px rgba(41,43,45,.10);
+    }
+
+    [data-testid="stNumberInput"] label {
+        color: #D9D5CC !important;
+        font-size: 11px !important;
+        font-weight: 750 !important;
+    }
+
+    [data-testid="stNumberInput"] [data-baseweb="input"] {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    [data-testid="stNumberInput"] input {
+        background: transparent !important;
+        color: #39D98A !important;
+        border: none !important;
+        border-radius: 0 !important;
+        font-size: 29px !important;
+        font-weight: 850 !important;
+        letter-spacing: .3px;
+        padding: 5px 2px !important;
+        min-height: 48px;
+    }
+
+    [data-testid="stNumberInput"] button {
+        background: #45494B !important;
+        color: #39D98A !important;
+        border: 1px solid #62686A !important;
+        border-radius: 10px !important;
+    }
+
+    [data-testid="stNumberInput"] button:hover {
+        border-color: #35B8F2 !important;
+        color: #35B8F2 !important;
+    }
+
     div[role="radiogroup"] {
         gap: 10px;
     }
@@ -541,12 +594,17 @@ if st.session_state.page == "Rekod":
         else:
             st.caption("Untuk duit masuk, anda hanya perlu isi jumlah dan nota.")
 
+        st.markdown(
+            '<div class="amount-entry-label">JUMLAH TRANSAKSI</div>',
+            unsafe_allow_html=True
+        )
         jumlah = st.number_input(
             "Jumlah (RM)",
             min_value=0.01,
             value=1.00,
             step=1.00,
-            format="%.2f"
+            format="%.2f",
+            label_visibility="collapsed"
         )
 
         nota = st.text_input(
