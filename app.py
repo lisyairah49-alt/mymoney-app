@@ -561,24 +561,28 @@ if st.session_state.page == "Rekod":
         "Lain-lain"
     ]
 
-    with st.form("borang_transaksi", clear_on_submit=True):
-        jenis = st.radio(
-            "Pilih jenis transaksi",
-            ["Duit Masuk", "Duit Keluar"],
-            horizontal=True
+    # Pilihan jenis/kategori berada di luar form supaya kategori terus muncul
+    # apabila pengguna memilih Duit Keluar.
+    jenis = st.radio(
+        "Pilih jenis transaksi",
+        ["Duit Masuk", "Duit Keluar"],
+        horizontal=True,
+        key="jenis_transaksi"
+    )
+
+    kategori = ""
+    if jenis == "Duit Keluar":
+        kategori = st.selectbox(
+            "Kategori perbelanjaan",
+            senarai_kategori,
+            key="kategori_perbelanjaan"
         )
+    else:
+        st.caption("Untuk duit masuk, anda hanya perlu isi jumlah dan nota.")
 
-        kategori = ""
-        if jenis == "Duit Keluar":
-            kategori = st.selectbox(
-                "Kategori perbelanjaan",
-                senarai_kategori
-            )
-        else:
-            st.caption("Untuk duit masuk, anda hanya perlu isi jumlah dan nota.")
-
+    with st.form("borang_transaksi", clear_on_submit=True):
         st.markdown(
-            '<div class="amount-entry-label">JUMLAH TRANSAKSI</div>',
+            '<div class="amount-entry-label">JUMLAH TRANSAKSI (RM)</div>',
             unsafe_allow_html=True
         )
         jumlah_text = st.text_input(
@@ -602,7 +606,6 @@ if st.session_state.page == "Rekod":
         )
 
         if submitted:
-            # Terima jumlah biasa seperti 12, 12.5 atau 12.50.
             try:
                 jumlah = float(jumlah_text.strip().replace(",", ""))
                 if jumlah <= 0:
@@ -611,7 +614,6 @@ if st.session_state.page == "Rekod":
                 st.error("Sila masukkan jumlah yang sah. Contoh: 12.50")
                 st.stop()
 
-            # Tarikh ditetapkan ketika pengguna menekan butang simpan.
             tarikh_rekod = datetime.now().date()
 
             try:
