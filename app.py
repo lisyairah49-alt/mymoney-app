@@ -480,7 +480,7 @@ st.markdown(
         <div class="brand-icon">↗</div>
         <div class="brand-name">MyMoney</div>
     </div>
-    <div class="brand-subtitle">Catat duit. Faham aliran kewangan.</div>
+    <div class="brand-subtitle">Rising softly lisya. I know you can do it :)</div>
     """,
     unsafe_allow_html=True
 )
