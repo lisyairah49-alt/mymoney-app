@@ -480,7 +480,7 @@ st.markdown(
         <div class="brand-icon">↗</div>
         <div class="brand-name">LisyaMoney - NyxCielo</div>
     </div>
-    <div class="brand-subtitle">Rising softly lisya. I know you can do it :)</div>
+    <div class="brand-subtitle">Rising softly alisya. I know u can do it :)</div>
     """,
     unsafe_allow_html=True
 )
@@ -611,6 +611,8 @@ if st.session_state.page == "Rekod":
                 st.stop()
 
             tarikh_rekod = datetime.now().date()
+            # Nota ialah pilihan: jika kosong, simpan sebagai teks kosong.
+            nota_simpan = (nota or "").strip()
 
             try:
                 sheet.append_row(
@@ -619,7 +621,7 @@ if st.session_state.page == "Rekod":
                         jenis,
                         kategori if jenis == "Duit Keluar" else "",
                         round(jumlah, 2),
-                        nota.strip()
+                        nota_simpan
                     ],
                     value_input_option="USER_ENTERED"
                 )
